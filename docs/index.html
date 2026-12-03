@@ -5634,8 +5634,17 @@ function dotsScene(ctx, snap) {
     ctx.beginPath(); ctx.moveTo(pts[0][0], cy1);
     for (const [x, y] of pts) ctx.lineTo(x, y);
     ctx.lineTo(hx, cy1); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
-    ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-    ctx.globalAlpha = 0.75; ctx.strokeStyle = DOT_COLOR; ctx.lineWidth = 4 * u; ctx.lineJoin = "round"; ctx.stroke();
+    // Solid, except dotted across months bridged over a data dip (see bridgeInstallDips).
+    ctx.globalAlpha = 0.75; ctx.strokeStyle = DOT_COLOR; ctx.lineWidth = 4 * u; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    const gl = R.glitch || [];
+    for (let k = 1; k < pts.length;) {   // one path per run, so the line doesn't bead where pieces overlap
+      const dotted = !!(gl[k - 1] || gl[k]);
+      ctx.setLineDash(dotted ? [0.1, 12 * u] : []);
+      ctx.beginPath(); ctx.moveTo(...pts[k - 1]);
+      while (k < pts.length && !!(gl[k - 1] || gl[k]) === dotted) ctx.lineTo(...pts[k++]);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
     ctx.globalAlpha = 0.95; ctx.fillStyle = DOT_COLOR;
     ctx.beginPath(); ctx.arc(hx, hy, 7 * u, 0, 6.283); ctx.fill();
     ctx.restore();
@@ -5729,7 +5738,30 @@ async function dotsRegionInfo() {
       }
     }
   } catch (e) { console.warn("Dots video: no trend data", e); }
-  return { label, pct: stats && stats.pct ? stats.pct : null, battPct, dates, installs };
+  const { values, glitch } = bridgeInstallDips(installs);
+  return { label, pct: stats && stats.pct ? stats.pct : null, battPct, dates, installs: values, glitch };
+}
+
+// EMI's cumulative counts sometimes fall away for a few months and then
+// jump back (March 2023 lost hundreds of installs in several regions,
+// back by that November) -- a reporting change, not panels coming off
+// roofs. A drop of more than 3% is bridged with a straight line from the
+// month before it to the first month back at that level, and those
+// months are flagged so the chart can draw the bridge dotted. Smaller
+// dips are real removals and stay. A drop that never recovers is left.
+function bridgeInstallDips(v) {
+  if (!v) return { values: v, glitch: null };
+  const out = v.slice(), glitch = v.map(() => false);
+  for (let i = 1; i < v.length; i++) {
+    const a = out[i - 1];
+    if (!(a > 0) || v[i] >= a * 0.97) continue;
+    let j = i + 1;
+    while (j < v.length && v[j] < a) j++;
+    if (j >= v.length) break;
+    for (let k = i; k < j; k++) { out[k] = a + (v[j] - a) * (k - i + 1) / (j - i + 1); glitch[k] = true; }
+    i = j;
+  }
+  return { values: out, glitch };
 }
 
 async function makeDotsVideo(onProgress, formatKey = "portrait") {
