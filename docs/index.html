@@ -5436,7 +5436,7 @@ wireShareButton("awardsVideo", makeShareVideo, "&#8681; Video");
    desktop) and rendered at the output resolution, fitted to the same
    area; the dots are drawn over it frame by frame with the main map's
    own colours, sizes and category filters. */
-const DOTS_HOLD_MS = 2500;
+const DOTS_HOLD_MS = 4500;   // long enough for the closing solar % and battery lines
 const DOTS_FORMATS = {
   portrait: { W: 1080, H: 1920, pr: 3, bitrate: 12e6, label: "Phone · portrait", size: "1080×1920" },
   hd:       { W: 1920, H: 1080, pr: 2, bitrate: 14e6, label: "Widescreen HD",    size: "1920×1080" },
@@ -5598,6 +5598,61 @@ function dotsScene(ctx, snap) {
     }
   };
 
+  // Bottom block: the region's solar share counting up as a
+  // semi-transparent install chart climbs from the first month to now,
+  // then (once the dots are in) its battery rate underneath.
+  const R = snap.region || {};
+  const hist = R.installs && R.installs.length > 1 ? R.installs : null;
+  const chartW = Math.min(W - 140 * u, portrait ? W : 1000 * u), chartH = (portrait ? 230 : 150) * u;
+  const cx0 = (W - chartW) / 2, cx1 = cx0 + chartW, cy1 = H - (portrait ? 150 : 130) * u, cy0 = cy1 - chartH;
+  const pctY = (hist ? cy0 : cy1) - (portrait ? 110 : 90) * u, battY = pctY + (portrait ? 54 : 46) * u;
+  const histMax = hist ? Math.max(...hist) : 0;
+  const yearOf = i => +R.dates[i].slice(0, 4);
+  const climb = t => Math.min(1, Math.max(0, (t - T0) / D));   // chart progress, 0..1 over the dots
+  const histAt = p => {
+    const fi = p * (hist.length - 1), i = Math.floor(fi), f = fi - i;
+    return i >= hist.length - 1 ? hist[hist.length - 1] : hist[i] + (hist[i + 1] - hist[i]) * f;
+  };
+  const drawChart = p => {
+    const n = hist.length, fi = p * (n - 1), last = Math.floor(fi);
+    const X = i => cx0 + i / (n - 1) * chartW, Y = v => cy1 - v / histMax * chartH;
+    const pts = [];
+    for (let i = 0; i <= last; i++) pts.push([X(i), Y(hist[i])]);
+    if (fi > last) pts.push([X(fi), Y(histAt(p))]);
+    // faint baseline and end years
+    ctx.save();
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5 * u;
+    ctx.beginPath(); ctx.moveTo(cx0, cy1); ctx.lineTo(cx1, cy1); ctx.stroke();
+    ctx.restore();
+    shadowText(String(yearOf(0)), cx0, cy1 + 30 * u, FONT(500, 20), "rgba(255,255,255,.6)", "left", 1);
+    shadowText(String(yearOf(n - 1)), cx1, cy1 + 30 * u, FONT(500, 20), "rgba(255,255,255,.6)", "right", 1);
+    if (pts.length < 2) return;
+    const [hx, hy] = pts[pts.length - 1];
+    const g = ctx.createLinearGradient(0, cy0, 0, cy1);
+    g.addColorStop(0, "rgba(255,183,3,.35)"); g.addColorStop(1, "rgba(255,183,3,.04)");
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(pts[0][0], cy1);
+    for (const [x, y] of pts) ctx.lineTo(x, y);
+    ctx.lineTo(hx, cy1); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.globalAlpha = 0.75; ctx.strokeStyle = DOT_COLOR; ctx.lineWidth = 4 * u; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.globalAlpha = 0.95; ctx.fillStyle = DOT_COLOR;
+    ctx.beginPath(); ctx.arc(hx, hy, 7 * u, 0, 6.283); ctx.fill();
+    ctx.restore();
+    // the year at the head of the line, until the line is finished
+    if (p < 1) shadowText(String(yearOf(Math.min(n - 1, Math.round(fi)))), Math.min(hx, cx1 - 40 * u), hy - 18 * u, FONT(700, 24), "#fff", "center", 0.9);
+  };
+  // "9.1% of connections in Tasman have solar", the number at a fixed
+  // width so the line doesn't shuffle as it counts.
+  const pctLine = (value, y, colour, text, big, small, alpha) => {
+    ctx.font = FONT(800, big);
+    const numW = ctx.measureText("00.0%").width;
+    ctx.font = FONT(600, small);
+    const restW = ctx.measureText(text).width, x = W / 2 - (numW + restW) / 2;
+    shadowText(`${value.toFixed(1)}%`, x + numW, y, FONT(800, big), colour, "right", alpha);
+    shadowText(text, x + numW, y, FONT(600, small), "#fff", "left", alpha);
+  };
+
   function draw(t) {
     ctx.drawImage(snap.image, 0, 0);
     while (done < N && dots[done].t + POP <= t) dot(sctx, dots[done++], 1, 1);
@@ -5615,11 +5670,23 @@ function dotsScene(ctx, snap) {
     drawCounter(shown >= N ? TOTAL : Math.round(shown ? cum[shown - 1] : 0), 1);
     if (asAt && a > 0) shadowText(asAt, W / 2, TOP_Y + 50 * u, FONT(500, 28), "rgba(255,255,255,.9)", "center", a);
 
-    // Bottom: legend and link once it has filled in, small, along the
-    // bottom edge over a gradual fade. The imagery credit the tile
-    // provider requires stays on throughout.
+    // Bottom: the region's solar share and install chart throughout, then
+    // its battery rate, the legend and the link once it has filled in.
+    // The imagery credit the tile provider requires stays on throughout.
+    {   // heavier than fade(): the figures sit over the busiest part of the map
+      const y0 = pctY - (portrait ? 200 : 130) * u, g = ctx.createLinearGradient(0, y0, 0, H);
+      [[0, 0], [0.25, 0.35], [0.5, 0.65], [1, 0.82]].forEach(([s, o]) => g.addColorStop(s, `rgba(0,0,0,${o})`));
+      ctx.fillStyle = g; ctx.fillRect(0, y0, W, H - y0);
+    }
+    const p = climb(t);
+    if (hist) drawChart(p);
+    if (R.pct) {
+      const v = hist ? R.pct * histAt(p) / hist[hist.length - 1] : R.pct * p;
+      pctLine(v, pctY, DOT_COLOR, ` of connections in ${R.label} have solar`, portrait ? 64 : 52, portrait ? 30 : 26, 1);
+    }
+    const ab = Math.min(1, Math.max(0, (t - END - 900) / 500));
+    if (R.battPct != null && ab > 0) pctLine(R.battPct, battY, "#38bdf8", " of those also have a battery", portrait ? 44 : 38, portrait ? 26 : 23, ab);
     if (a > 0) {
-      fade(H - 260 * u, H, a);
       ctx.font = FONT(600, 24);
       const items = snap.legend.map(c => ({ c, w: 22 * u + ctx.measureText(c.label).width }));
       const total = items.reduce((s, it) => s + it.w, 0) + 26 * u * Math.max(0, items.length - 1);
@@ -5639,12 +5706,39 @@ function dotsScene(ctx, snap) {
   return draw;
 }
 
+// The region the video is about (whatever the topbar shows): its share
+// of connections with solar, its battery rate and its monthly install
+// history for the chart along the bottom. Null pieces are just left out.
+async function dotsRegionInfo() {
+  const f = currentFocus || { level: "national", name: "New Zealand" };
+  const stats = f.level === "national" ? metaNational : f.data;
+  const label = f.level === "network" ? `the ${f.name.replace(/ \(network\)$/, "")} network` : f.name;
+  let dates = null, installs = null, battPct = stats && stats.battPct != null ? stats.battPct : null;
+  try {
+    const td = await loadTrends();
+    const key = f.level === "network" ? f.key : f.name;
+    const s = trendSeries(td, f.level, key);
+    if (s && Array.isArray(s.installs)) {
+      const ext = withLatestCount(td.dates, s, f.level, key);
+      const keep = ext.series.installs.map((v, i) => v != null ? i : -1).filter(i => i >= 0);
+      dates = keep.map(i => ext.dates[i]); installs = keep.map(i => ext.series.installs[i]);
+      if (battPct == null && Array.isArray(s.battery)) {   // network snapshots carry no battery rate
+        for (let i = s.installs.length - 1; i >= 0; i--) {
+          if (s.battery[i] != null && s.installs[i]) { battPct = s.battery[i] / s.installs[i] * 100; break; }
+        }
+      }
+    }
+  } catch (e) { console.warn("Dots video: no trend data", e); }
+  return { label, pct: stats && stats.pct ? stats.pct : null, battPct, dates, installs };
+}
+
 async function makeDotsVideo(onProgress, formatKey = "portrait") {
   if (!streetsGeo) throw new Error("street data not loaded");
   const fmt = DOTS_FORMATS[formatKey] || DOTS_FORMATS.portrait;
   onProgress(0, "Loading map…");
-  const snap = await dotsSnapshot(map.getBounds(), fmt);
+  const [snap, region] = await Promise.all([dotsSnapshot(map.getBounds(), fmt), dotsRegionInfo()]);
   if (!snap.dots.length) throw new Error("no solar dots in this view");
+  snap.region = region;
   const canvas = document.createElement("canvas");
   canvas.width = fmt.W; canvas.height = fmt.H;
   const draw = dotsScene(canvas.getContext("2d"), snap);
