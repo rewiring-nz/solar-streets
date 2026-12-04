@@ -3827,11 +3827,14 @@ let lastTrend = null;
 // lifetime average of every install ever, and not derived here, because
 // a month's average can't be recovered from cumulative totals.
 function trendValues(s, dates) {
+  const inst = bridgeDips(s.installs);
   const out = {
-    installs: s.installs,
+    installs: inst.values,
     battPct: s.installs.map((v, i) => (s.battery[i] == null ? null : v ? s.battery[i] / v * 100 : 0)),
   };
-  if (Array.isArray(s.mw)) out.mw = s.mw;
+  // Months bridged over a data dip, per series, drawn dotted (see bridgeDips).
+  Object.defineProperty(out, "bridged", { value: { installs: inst.glitch }, enumerable: false });
+  if (Array.isArray(s.mw)) { const mw = bridgeDips(s.mw); out.mw = mw.values; out.bridged.mw = mw.glitch; }
   if (Array.isArray(s.resAvgNewKW)) out.resAvgNewKW = cleanResAvg(s.resAvgNewKW, dates);
   return out;
 }
@@ -3933,14 +3936,20 @@ function drawTrendChart(dates, series) {
     const yFn = yFor(d);
     // A blank month (e.g. no new residential systems to average) breaks
     // the line rather than dropping it to zero.
-    let path = "", pen = false;
+    // Stretches bridged over an EMI data dip (see bridgeDips) go in a
+    // second, dotted path, so they don't read as a real fall.
+    const br = (values.bridged || {})[d.key] || [];
+    let path = "", dotted = "", pen = false;
     values[d.key].forEach((v, i) => {
       if (v == null) { pen = false; return; }
-      path += `${pen ? "L" : "M"}${xAt(i).toFixed(1)},${yFn(v).toFixed(1)} `;
+      const pt = `${xAt(i).toFixed(1)},${yFn(v).toFixed(1)}`;
+      if (pen && (br[i] || br[i - 1])) { dotted += `M${xAt(i - 1).toFixed(1)},${yFn(values[d.key][i - 1]).toFixed(1)} L${pt} `; path += `M${pt} `; }
+      else path += `${pen ? "L" : "M"}${pt} `;
       pen = true;
     });
     const dash = d.dash ? ' stroke-dasharray="4,3"' : "";
-    return `<path d="${path}" fill="none" stroke="${seriesColor(d)}" stroke-width="${d.dash ? 1.6 : 2}"${dash}/>`;
+    return `<path d="${path}" fill="none" stroke="${seriesColor(d)}" stroke-width="${d.dash ? 1.6 : 2}"${dash}/>` +
+      (dotted ? `<path d="${dotted}" fill="none" stroke="${seriesColor(d)}" stroke-width="2" stroke-dasharray="0.1,4" stroke-linecap="round"/>` : "");
   }).join("");
 
   // Latest value of each line, labelled just past its end, nudged apart
@@ -5738,26 +5747,28 @@ async function dotsRegionInfo() {
       }
     }
   } catch (e) { console.warn("Dots video: no trend data", e); }
-  const { values, glitch } = bridgeInstallDips(installs);
+  const { values, glitch } = bridgeDips(installs);
   return { label, pct: stats && stats.pct ? stats.pct : null, battPct, dates, installs: values, glitch };
 }
 
 // EMI's cumulative counts sometimes fall away for a few months and then
-// jump back (March 2023 lost hundreds of installs in several regions,
-// back by that November) -- a reporting change, not panels coming off
-// roofs. A drop of more than 3% is bridged with a straight line from the
-// month before it to the first month back at that level, and those
-// months are flagged so the chart can draw the bridge dotted. Smaller
-// dips are real removals and stay. A drop that never recovers is left.
-function bridgeInstallDips(v) {
+// jump back (March 2023 lost hundreds of installs, and their capacity, in
+// several regions, back by that November) -- a reporting change, not
+// panels coming off roofs. A drop of more than 3% is bridged with a
+// straight line from the month before it to the first month back at that
+// level, and those months are flagged so charts draw the bridge dotted.
+// Smaller dips are real removals and stay. A drop that never recovers,
+// or runs into a blank month, is left as published. Charts only: the
+// CSV downloads and leaderboard keep EMI's figures as they are.
+function bridgeDips(v) {
   if (!v) return { values: v, glitch: null };
   const out = v.slice(), glitch = v.map(() => false);
   for (let i = 1; i < v.length; i++) {
     const a = out[i - 1];
-    if (!(a > 0) || v[i] >= a * 0.97) continue;
+    if (!(a > 0) || v[i] == null || v[i] >= a * 0.97) continue;
     let j = i + 1;
-    while (j < v.length && v[j] < a) j++;
-    if (j >= v.length) break;
+    while (j < v.length && v[j] != null && v[j] < a) j++;
+    if (j >= v.length || v[j] == null) continue;
     for (let k = i; k < j; k++) { out[k] = a + (v[j] - a) * (k - i + 1) / (j - i + 1); glitch[k] = true; }
     i = j;
   }
