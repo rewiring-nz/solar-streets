@@ -1957,9 +1957,70 @@ function currentView() {
 // answers "what's in the middle of the map" directly. Weighting by
 // installs across everything visible would instead let a big region
 // peeking into a corner of the view outvote the one actually centred.
+/* ---- District shapes (region_boundaries.geojson: one feature per TLA,
+   tagged with its council) -- used to put the topbar on a district when
+   zoomed in, and to frame and outline a district, town or region in the
+   dots video. Loaded on first need. ---- */
+const DISTRICT_FOCUS_ZOOM = 8;
+let districtGeo = null, districtGeoPromise = null;
+function geomPolys(g) { return !g ? [] : g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []; }
+function polysBbox(polys) {   // [west, south, east, north]
+  let w = 180, s = 90, e = -180, n = -90;
+  for (const p of polys) for (const [x, y] of p[0]) { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; }
+  return [w, s, e, n];
+}
+function ringHas(r, x, y) {
+  let c = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function polysHave(polys, bbox, x, y) {
+  if (bbox && (x < bbox[0] || x > bbox[2] || y < bbox[1] || y > bbox[3])) return false;
+  return polys.some(p => ringHas(p[0], x, y) && !p.slice(1).some(h => ringHas(h, x, y)));
+}
+function loadDistrictGeo() {
+  if (!districtGeoPromise) {
+    districtGeoPromise = fetch(SOLAR_REGIONS_URL).then(r => r.json()).then(g => {
+      districtGeo = g.features.map(f => { const polys = geomPolys(f.geometry); return { p: f.properties, polys, bbox: polysBbox(polys) }; });
+      if (DATASET !== "ev") renderTopbar();   // the view may already be zoomed in on a district
+      return districtGeo;
+    }).catch(err => { districtGeoPromise = null; throw err; });
+  }
+  return districtGeoPromise;
+}
+// Councils made of a single district (Auckland, Gisborne, Tasman, Nelson,
+// Marlborough) have nothing finer to show, so they stay at region level.
+function councilDistrictCount(council) { return districtGeo ? districtGeo.filter(d => d.p.name === council).length : 0; }
+function districtAt(lng, lat) {
+  if (!districtGeo) return null;
+  return districtGeo.find(d => polysHave(d.polys, d.bbox, lng, lat)) || null;
+}
+// A district focus: its own street-derived installs/MW and estimated %
+// (the same figures as its map popup), plus its council's real figures
+// for what EMI only publishes by region (battery rate, trend chart).
+function districtFocus(d) {
+  const council = regionData.find(r => r.name === d.p.name);
+  if (!council) return null;
+  return {
+    level: "district", name: d.p.tla, council: council.name, councilData: council,
+    data: { icps: d.p.icps, kW: d.p.kW, pct: d.p.estPct != null ? +d.p.estPct : null, est: true },
+  };
+}
+
 function focusRegion() {
   const view = currentView();
   if (!view || !map.getZoom || map.getZoom() < 6) return { level: "national", name: "New Zealand" };
+  if (map.getZoom() >= DISTRICT_FOCUS_ZOOM) {
+    if (!districtGeo) loadDistrictGeo().catch(() => {});
+    const c = map.getCenter(), d = districtAt(c.lng, c.lat);
+    if (d && d.p.tla && councilDistrictCount(d.p.name) > 1) {
+      const f = districtFocus(d);
+      if (f) return f;
+    }
+  }
 
   // The camera centre, not the canvas centre: the camera carries the
   // panel padding (applyViewPadding), so this is the middle of the part
@@ -2414,12 +2475,15 @@ function focusOnMatch(match, animate) {
 // showing.
 function renderTopbarStats() {
   const stats = currentFocus.level === "national" ? metaNational : currentFocus.data;
-  const segs = [`<span class="stat-seg">Solar installs: <strong>${fmt(stats.icps)}</strong></span>`];
+  const est = !!stats.est;   // a district: street-derived count, modelled % (as in its map popup)
+  const segs = [`<span class="stat-seg">Solar installs: <strong>${est ? "~" : ""}${fmt(Math.round(stats.icps))}</strong></span>`];
   segs.push(`<span class="stat-seg"><strong>${fmtMW(stats.kW)}</strong> MW</span>`);
-  if (stats.pct) segs.push(`<span class="stat-seg"><strong>${stats.pct.toFixed(1)}%</strong> of connections${infoBtn("region-pct")}</span>`);
+  if (stats.pct) segs.push(est
+    ? `<span class="stat-seg"><strong>${stats.pct.toFixed(1)}%</strong> of connections ${infoTerm("town-est", '<span class="est-badge"><b>est</b></span>')}</span>`
+    : `<span class="stat-seg"><strong>${stats.pct.toFixed(1)}%</strong> of connections${infoBtn("region-pct")}</span>`);
   const chartOpen = topbarEl.classList.contains("expanded");
   let html = `<div class="topbar-toprow">`;
-  html += `<div class="topbar-label">${currentFocus.level === "network" ? "Network" : "Region"} in view <span class="topbar-region">${currentFocus.name}</span></div>`;
+  html += `<div class="topbar-label">${{ network: "Network", district: "District" }[currentFocus.level] || "Region"} in view <span class="topbar-region">${currentFocus.name}</span></div>`;
   if (metaUpdated) {
     html += `<div class="updated-line">Updated ${MONTHS3[metaUpdated.getUTCMonth()]} ${metaUpdated.getUTCFullYear()}</div>`;
   }
@@ -2441,6 +2505,14 @@ function renderTopbarStats() {
   // stats above -- they're measured against a different base (see
   // INFO.battery), so running them into the same line would read as
   // one continuous set of numbers that divide into each other.
+  // A district has no battery figure of its own -- EMI publishes that by
+  // region -- so its line is plainly the region's.
+  const cd = currentFocus.level === "district" && currentFocus.councilData;
+  if (cd && cd.battPct != null) {
+    html += `<div class="stat-line stat-line-batt"><span class="stat-seg">${esc(cd.name)} region: ` +
+      `<strong>${cd.battPct.toFixed(1)}%</strong> of solar installs have a battery` +
+      `${infoBtn("battery", { area: cd.name, batt: cd.battInstalls, base: cd.battBase != null ? cd.battBase : "" })}</span></div>`;
+  }
   if (stats.battInstalls != null && stats.battPct != null) {
     html += `<div class="stat-line stat-line-batt">` +
       `<span class="stat-seg">Battery installs: <strong>${fmt(stats.battInstalls)}</strong></span>` +
@@ -2458,9 +2530,10 @@ function renderTopbarStats() {
     return `<button type="button" class="map-mode-btn${mode === "points" ? " streets-btn" : ""}${SOLAR_MODE === mode ? " active" : ""}" ` +
       `data-mode="${mode}">${MODE_LABELS[mode]}${sw}</button>`;
   }).join("");
-  if (SOLAR_MODE === "points" && streetsGeo) {
+  if (streetsGeo) {
+    const tgt = dotsVideoTarget();
     html += `<button type="button" id="dotsVideoBtn" class="map-mode-btn dots-video-btn"${dotsVideoBusy ? " disabled" : ""} ` +
-      `title="Download a video of the solar dots filling in this view (portrait MP4, for Reels, Stories or TikTok)">` +
+      `title="${tgt ? `Download a video of ${esc(tgt.name)}'s solar dots filling in` : "Download a video of the solar dots filling in this view"} (MP4, for Reels, Stories, TikTok or YouTube)">` +
       `${dotsVideoLabel()}</button>`;
   }
   html += `</div>`;
@@ -2575,7 +2648,7 @@ boardEl.addEventListener("click", e => {
   const councilEl = e.target.closest("[data-council]");
   if (councilEl) {
     const r = regionData.find(x => x.name === councilEl.getAttribute("data-council"));
-    if (r) flyToBbox(r.bbox);
+    if (r) { flyToBbox(r.bbox); if (DATASET !== "ev") setDotsVideoPlace({ kind: "council", name: r.name }); }
     return;
   }
   const evRegionEl = e.target.closest("[data-ev-region]");
@@ -2598,6 +2671,7 @@ boardEl.addEventListener("click", e => {
     const t = townData.find(x => x.name === name);
     if (t && t.lat != null && t.lng != null) {
       map.flyTo({ center: [t.lng, t.lat], zoom: 12, duration: 800 });
+      setDotsVideoPlace({ kind: "town", name: t.name });
     }
   }
 });
@@ -2692,6 +2766,7 @@ function loadSolarTownsLayer() {
       });
       map.on("click", "solar-town-boundaries-fill", e => {
         const p = e.features[0].properties;
+        setDotsVideoPlace({ kind: "town", name: p.name });
         new maplibregl.Popup().setLngLat(e.lngLat).setHTML(solarPopupHTML({
           name: p.name, subtitle: null,
           pct: p.estPct != null ? +p.estPct : null,
@@ -2796,6 +2871,7 @@ function loadSolarRegionsLayer() {
         // methodology as the Towns mode -- see INFO["town-est"]); r.pct is
         // the real council-wide % shown for context underneath.
         const isDistrict = p.tla && p.tla !== r.name;
+        setDotsVideoPlace(isDistrict && councilDistrictCount(r.name) > 1 ? { kind: "district", name: p.tla } : { kind: "council", name: r.name });
         // Everything EMI publishes for this area is at council level, so
         // it goes in the separate region block -- the district's own
         // lines are only its street-derived installs/MW and estimate.
@@ -3983,11 +4059,14 @@ function populateChartSelect(td, focus) {
     for (const r of regionData) {
       html += `<option value="council:${r.name}">${r.name} (region)</option>`;
     }
-  } else if (focus.level === "council" || focus.level === "network") {
+  } else if (focus.level === "council" || focus.level === "network" || focus.level === "district") {
     // A network keeps its parent region and sibling networks on offer,
     // so re-rendering (tab switch, theme change) doesn't lose the pick.
+    // A district has no trend series of its own (EMI's go down to region
+    // and network), so it shows its region's.
     const council = focus.level === "council" ? focus.name : focus.council;
-    html += `<option value="council:${council}"${focus.level === "council" ? " selected" : ""}>${council} (region)</option>`;
+    const regionSel = focus.level === "council" || focus.level === "district";
+    html += `<option value="council:${council}"${regionSel ? " selected" : ""}>${council} (region)</option>`;
     for (const net of (td.networksByCouncil[council] || [])) {
       // Networks that no longer report any installs (Nelson Electricity's
       // own patch went to 0 in 2026) would only offer a flat line.
@@ -5452,7 +5531,55 @@ const DOTS_FORMATS = {
   uhd:      { W: 3840, H: 2160, pr: 4, bitrate: 40e6, label: "Widescreen 4K",    size: "3840×2160" },
 };
 
-function dotsVideoLabel() { return dotsVideoText || "&#8681; Video"; }
+// What the video films: a district, town or region picked by clicking it
+// (on the map or in the list), or the district the topbar is on when
+// zoomed in; otherwise (null) just the current view. A click anywhere
+// else on the map drops the pick -- the map's own click listener runs
+// before the shape layers', so a shape click sets it straight back.
+let dotsVideoPlace = null;
+function setDotsVideoPlace(place) {
+  dotsVideoPlace = place;
+  if (DATASET !== "ev") renderTopbarStats();
+}
+map.on("click", () => { if (dotsVideoPlace) setDotsVideoPlace(null); });
+function dotsVideoTarget() {
+  if (dotsVideoPlace) return dotsVideoPlace;
+  if (currentFocus && currentFocus.level === "district") return { kind: "district", name: currentFocus.name };
+  return null;
+}
+const shortPlace = n => n.replace(/ (District|City)$/, "");
+function dotsVideoLabel() {
+  if (dotsVideoText) return dotsVideoText;
+  const t = dotsVideoTarget();
+  return t ? `&#8681; Video · ${esc(shortPlace(t.name))}` : "&#8681; Video";
+}
+
+// The shape and figures for a video target. Towns' shapes come from
+// town_boundaries.geojson (already loaded in Towns mode), districts' and
+// regions' from region_boundaries.geojson (a region is all its
+// districts). The % for a district or town is the modelled estimate its
+// popup shows; battery rate and install history are its region's, as
+// EMI publishes neither any finer.
+let townGeoPromise = null;
+async function resolveDotsTarget(t) {
+  if (t.kind === "town") {
+    if (!townGeoPromise) townGeoPromise = fetch(TOWN_BOUNDARIES_URL).then(r => r.json()).catch(e => { townGeoPromise = null; throw e; });
+    const g = await townGeoPromise;
+    const f = g.features.find(x => x.properties.name === t.name);
+    if (!f) return null;
+    const council = regionData.find(r => r.name === f.properties.council);
+    return { name: t.name, polys: geomPolys(f.geometry), pct: f.properties.estPct, est: true, council };
+  }
+  const geo = await loadDistrictGeo();
+  if (t.kind === "district") {
+    const d = geo.find(x => x.p.tla === t.name);
+    if (!d) return null;
+    return { name: t.name, polys: d.polys, pct: d.p.estPct, est: true, council: regionData.find(r => r.name === d.p.name) };
+  }
+  const council = regionData.find(r => r.name === t.name);
+  const polys = geo.filter(x => x.p.name === t.name).flatMap(x => x.polys);
+  return polys.length && council ? { name: council.name, polys, pct: council.pct, est: false, council, isCouncil: true } : null;
+}
 function setDotsVideoText(text) {
   dotsVideoText = text;
   const btn = document.getElementById("dotsVideoBtn");   // the topbar re-renders, so look it up
@@ -5485,7 +5612,7 @@ function dotColorFor(p) {
 
 // The satellite map for `bounds` in format `fmt`, plus every visible
 // dot's position and size on it.
-async function dotsSnapshot(bounds, fmt) {
+async function dotsSnapshot(bounds, fmt, place) {
   const { W, H, pr } = fmt;
   const el = document.createElement("div");
   el.style.cssText = `position:fixed;left:-20000px;top:0;width:${W / pr}px;height:${H / pr}px;`;
@@ -5502,12 +5629,30 @@ async function dotsSnapshot(bounds, fmt) {
   });
   try {
     await new Promise(r => m.once("load", r));
-    m.fitBounds(bounds, { animate: false, padding: 0 });
+    // A place is framed clear of the counter at the top and the figures
+    // and chart along the bottom; a plain view is filmed as it is.
+    const cw = W / pr, ch = H / pr, portrait = H > W;
+    m.fitBounds(bounds, { animate: false, padding: place
+      ? { top: ch * (portrait ? 0.19 : 0.23), bottom: ch * (portrait ? 0.31 : 0.38), left: cw * 0.07, right: cw * 0.07 }
+      : 0 });
     // Every tile in, or give up waiting after 45 s and use what's there.
     await new Promise(r => { const to = setTimeout(r, 45000); m.once("idle", () => { clearTimeout(to); r(); }); });
     const image = document.createElement("canvas");
     image.width = W; image.height = H;
-    image.getContext("2d").drawImage(m.getCanvas(), 0, 0, W, H);
+    const ictx = image.getContext("2d");
+    ictx.drawImage(m.getCanvas(), 0, 0, W, H);
+    // A place: shade everything outside it and draw its border.
+    const outline = place ? new Path2D() : null;
+    if (place) {
+      for (const poly of place.polys) for (const ring of poly) {
+        ring.forEach(([lng, lat], k) => { const q = m.project([lng, lat]); k ? outline.lineTo(q.x * pr, q.y * pr) : outline.moveTo(q.x * pr, q.y * pr); });
+        outline.closePath();
+      }
+      const shade = new Path2D(); shade.rect(0, 0, W, H); shade.addPath(outline);
+      ictx.fillStyle = "rgba(0,0,0,.42)"; ictx.fill(shade, "evenodd");
+      ictx.save(); ictx.strokeStyle = "rgba(255,255,255,.85)"; ictx.lineWidth = 2.5 * pr; ictx.lineJoin = "round";
+      ictx.shadowColor = "rgba(0,0,0,.6)"; ictx.shadowBlur = 4 * pr; ictx.stroke(outline); ictx.restore();
+    }
 
     // Installs each dot stands for: the street's exact count, or for a
     // "3 or less" street its calibrated count ("w", see process.py) --
@@ -5521,6 +5666,7 @@ async function dotsSnapshot(bounds, fmt) {
     for (const f of streetsGeo.features) {
       const [lng, lat] = f.geometry.coordinates;
       if (lng < view.getWest() - pad || lng > view.getEast() + pad || lat < view.getSouth() - pad || lat > view.getNorth() + pad) continue;
+      if (place && !polysHave(place.polys, place.bbox, lng, lat)) continue;   // only the place's own streets
       const c = dotColorFor(f.properties);
       if (!c) continue;
       const pt = m.project([lng, lat]);
@@ -5634,6 +5780,7 @@ function dotsScene(ctx, snap) {
     ctx.beginPath(); ctx.moveTo(cx0, cy1); ctx.lineTo(cx1, cy1); ctx.stroke();
     ctx.restore();
     shadowText(String(yearOf(0)), cx0, cy1 + 30 * u, FONT(500, 20), "rgba(255,255,255,.6)", "left", 1);
+    if (R.chartLabel) shadowText(R.chartLabel, cx0, cy0 + 4 * u, FONT(600, 20), "rgba(255,255,255,.7)", "left", 1);
     shadowText(String(yearOf(n - 1)), cx1, cy1 + 30 * u, FONT(500, 20), "rgba(255,255,255,.6)", "right", 1);
     if (pts.length < 2) return;
     const [hx, hy] = pts[pts.length - 1];
@@ -5662,13 +5809,17 @@ function dotsScene(ctx, snap) {
   };
   // "9.1% of connections in Tasman have solar", the number at a fixed
   // width so the line doesn't shuffle as it counts.
+  // Shrinks to fit the frame, for long place names.
   const pctLine = (value, y, colour, text, big, small, alpha) => {
-    ctx.font = FONT(800, big);
-    const numW = ctx.measureText("00.0%").width;
-    ctx.font = FONT(600, small);
-    const restW = ctx.measureText(text).width, x = W / 2 - (numW + restW) / 2;
-    shadowText(`${value.toFixed(1)}%`, x + numW, y, FONT(800, big), colour, "right", alpha);
-    shadowText(text, x + numW, y, FONT(600, small), "#fff", "left", alpha);
+    const widths = k => {
+      ctx.font = FONT(800, big * k); const numW = ctx.measureText("00.0%").width;
+      ctx.font = FONT(600, small * k); return [numW, ctx.measureText(text).width];
+    };
+    let k = 1, [numW, restW] = widths(1);
+    if (numW + restW > W - 80 * u) { k = (W - 80 * u) / (numW + restW); [numW, restW] = widths(k); }
+    const x = W / 2 - (numW + restW) / 2;
+    shadowText(`${value.toFixed(1)}%`, x + numW, y, FONT(800, big * k), colour, "right", alpha);
+    shadowText(text, x + numW, y, FONT(600, small * k), "#fff", "left", alpha);
   };
 
   function draw(t) {
@@ -5700,10 +5851,11 @@ function dotsScene(ctx, snap) {
     if (hist) drawChart(p);
     if (R.pct) {
       const v = hist ? R.pct * histAt(p) / hist[hist.length - 1] : R.pct * p;
-      pctLine(v, pctY, DOT_COLOR, ` of connections in ${R.label} have solar`, portrait ? 64 : 52, portrait ? 30 : 26, 1);
+      pctLine(v, pctY, DOT_COLOR, ` of connections in ${R.label} have solar${R.est ? " (est.)" : ""}`, portrait ? 64 : 52, portrait ? 30 : 26, 1);
     }
     const ab = Math.min(1, Math.max(0, (t - END - 900) / 500));
-    if (R.battPct != null && ab > 0) pctLine(R.battPct, battY, "#38bdf8", " of those also have a battery", portrait ? 44 : 38, portrait ? 26 : 23, ab);
+    if (R.battPct != null && ab > 0) pctLine(R.battPct, battY, "#38bdf8",
+      R.battArea ? ` of solar installs in ${R.battArea} also have a battery` : " of those also have a battery", portrait ? 44 : 38, portrait ? 26 : 23, ab);
     if (a > 0) {
       ctx.font = FONT(600, 24);
       const items = snap.legend.map(c => ({ c, w: 22 * u + ctx.measureText(c.label).width }));
@@ -5727,10 +5879,12 @@ function dotsScene(ctx, snap) {
 // The region the video is about (whatever the topbar shows): its share
 // of connections with solar, its battery rate and its monthly install
 // history for the chart along the bottom. Null pieces are just left out.
-async function dotsRegionInfo() {
-  const f = currentFocus || { level: "national", name: "New Zealand" };
+async function dotsRegionInfo(place) {
+  let f = currentFocus || { level: "national", name: "New Zealand" };
+  if (f.level === "district") f = { level: "council", name: f.council, data: f.councilData };
+  if (place) f = { level: "council", name: place.council.name, data: place.council };
   const stats = f.level === "national" ? metaNational : f.data;
-  const label = f.level === "network" ? `the ${f.name.replace(/ \(network\)$/, "")} network` : f.name;
+  const label = place ? place.name : f.level === "network" ? `the ${f.name.replace(/ \(network\)$/, "")} network` : f.name;
   let dates = null, installs = null, battPct = stats && stats.battPct != null ? stats.battPct : null;
   try {
     const td = await loadTrends();
@@ -5748,7 +5902,12 @@ async function dotsRegionInfo() {
     }
   } catch (e) { console.warn("Dots video: no trend data", e); }
   const { values, glitch } = bridgeDips(installs);
-  return { label, pct: stats && stats.pct ? stats.pct : null, battPct, dates, installs: values, glitch };
+  const sub = place && !place.isCouncil;   // a district or town: its region's battery rate and chart
+  return {
+    label, pct: place ? (place.pct != null ? +place.pct : null) : stats && stats.pct ? stats.pct : null, est: !!(place && place.est),
+    battPct, battArea: sub ? place.council.name : null, chartLabel: sub ? `${place.council.name} region installs` : null,
+    dates, installs: values, glitch,
+  };
 }
 
 // EMI's cumulative counts sometimes fall away for a few months and then
@@ -5775,11 +5934,14 @@ function bridgeDips(v) {
   return { values: out, glitch };
 }
 
-async function makeDotsVideo(onProgress, formatKey = "portrait") {
+async function makeDotsVideo(onProgress, formatKey = "portrait", target = null) {
   if (!streetsGeo) throw new Error("street data not loaded");
   const fmt = DOTS_FORMATS[formatKey] || DOTS_FORMATS.portrait;
   onProgress(0, "Loading map…");
-  const [snap, region] = await Promise.all([dotsSnapshot(map.getBounds(), fmt), dotsRegionInfo()]);
+  const place = target ? await resolveDotsTarget(target) : null;
+  if (place) place.bbox = polysBbox(place.polys);
+  const bounds = place ? [[place.bbox[0], place.bbox[1]], [place.bbox[2], place.bbox[3]]] : map.getBounds();
+  const [snap, region] = await Promise.all([dotsSnapshot(bounds, fmt, place), dotsRegionInfo(place)]);
   if (!snap.dots.length) throw new Error("no solar dots in this view");
   snap.region = region;
   const canvas = document.createElement("canvas");
@@ -5796,7 +5958,8 @@ function openDotsMenu(btn) {
   if (document.getElementById("dotsVideoMenu")) { closeDotsMenu(); return; }
   const menu = document.createElement("div");
   menu.id = "dotsVideoMenu"; menu.className = "dots-video-menu"; menu.setAttribute("role", "menu");
-  menu.innerHTML = `<div class="dots-video-menu-title">Video of this view</div>` +
+  const tgt = dotsVideoTarget();
+  menu.innerHTML = `<div class="dots-video-menu-title">Video of ${tgt ? esc(tgt.name) : "this view"}</div>` +
     Object.entries(DOTS_FORMATS).map(([k, f]) =>
       `<button type="button" role="menuitem" data-dots-format="${k}">${f.label}<small>${f.size}</small></button>`).join("");
   document.body.appendChild(menu);
@@ -5816,9 +5979,10 @@ map.on("movestart", closeDotsMenu);
 async function runDotsVideo(formatKey) {
   if (dotsVideoBusy) return;
   dotsVideoBusy = true;
-  const place = (currentFocus && currentFocus.name) || "new-zealand";
+  const target = dotsVideoTarget();
+  const place = (target && target.name) || (currentFocus && currentFocus.name) || "new-zealand";
   try {
-    const { blob, ext } = await makeDotsVideo((p, text) => setDotsVideoText(text || `${Math.round(p * 100)}%`), formatKey);
+    const { blob, ext } = await makeDotsVideo((p, text) => setDotsVideoText(text || `${Math.round(p * 100)}%`), formatKey, target);
     const slug = place.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const tag = { portrait: "portrait", hd: "hd", uhd: "4k" }[formatKey] || "portrait";
     downloadBlob(blob, `nz-solar-dots-${slug}-${tag}.${ext}`);
