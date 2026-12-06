@@ -3849,7 +3849,45 @@ function loadTrends() {
 function trendSeries(td, level, name) {
   if (level === "national") return td.national;
   if (level === "council") return td.councils[name];
+  if (level === "district") return districtSeries(td, name);
   return td.networks[name];
+}
+
+// Install history for districts EMI's network areas split. EMI reports
+// by lines-company area, not by council: Aurora's "Queenstown" area is
+// the Wakatipu, while Wānaka and Hāwea are counted in its "Central
+// Otago" area. So Queenstown-Lakes is the whole Queenstown series plus a
+// share of Central Otago's, and Central Otago District is the rest of
+// it. The share is set so today's total matches the district's own
+// street count (it comes out near 55%) and is held fixed back through
+// time -- an estimate, labelled as one wherever it's shown.
+const SPLIT_NETWORK = "Central Otago (Aurora Energy)";
+const DISTRICT_NETWORKS = {
+  "Queenstown-Lakes District": { whole: ["Queenstown (Aurora Energy)"], share: () => wanakaShare() },
+  "Central Otago District": { whole: [], share: () => { const w = wanakaShare(); return w == null ? null : 1 - w; } },
+};
+let trendsCache = null;
+function wanakaShare() {
+  const snap = trendsCache && trendsCache.networkSnapshot;
+  const ql = districtGeo && districtGeo.find(d => d.p.tla === "Queenstown-Lakes District");
+  const qt = snap && snap["Queenstown (Aurora Energy)"], co = snap && snap[SPLIT_NETWORK];
+  if (!ql || !qt || !co || !co.icps) return null;
+  return Math.min(1, Math.max(0, (ql.p.icps - qt.icps) / co.icps));
+}
+function districtSeries(td, tla) {
+  trendsCache = td;
+  const spec = DISTRICT_NETWORKS[tla], share = spec && spec.share();
+  if (!spec || share == null) return null;
+  const parts = spec.whole.map(n => [td.networks[n], 1]).concat([[td.networks[SPLIT_NETWORK], share]]);
+  if (parts.some(([nw]) => !nw)) return null;
+  const out = {};
+  for (const k of ["installs", "mw", "battery"]) {
+    if (!parts.every(([nw]) => Array.isArray(nw[k]))) continue;
+    out[k] = td.dates.map((_, i) => parts.some(([nw]) => nw[k][i] == null) ? null
+      : parts.reduce((sum, [nw, w]) => sum + nw[k][i] * w, 0));
+    if (k !== "mw") out[k] = out[k].map(v => v == null ? null : Math.round(v));
+  }
+  return out.installs ? out : null;
 }
 
 // The trend chart's four series. Each absolute one gets its own left
@@ -4065,7 +4103,9 @@ function populateChartSelect(td, focus) {
     // A district has no trend series of its own (EMI's go down to region
     // and network), so it shows its region's.
     const council = focus.level === "council" ? focus.name : focus.council;
-    const regionSel = focus.level === "council" || focus.level === "district";
+    const own = focus.level === "district" && districtSeries(td, focus.name);
+    const regionSel = focus.level === "council" || (focus.level === "district" && !own);
+    if (own) html += `<option value="district:${focus.name}" selected>${focus.name.replace(/ (District|City)$/, "")} (district, est.)</option>`;
     html += `<option value="council:${council}"${regionSel ? " selected" : ""}>${council} (region)</option>`;
     for (const net of (td.networksByCouncil[council] || [])) {
       // Networks that no longer report any installs (Nelson Electricity's
@@ -4086,6 +4126,11 @@ function populateChartSelect(td, focus) {
 // networkSnapshot/fetch_trends in process.py) -- so picking an item
 // here updates the topbar with real numbers, never a placeholder.
 function solarFocusFor(level, name, td) {
+  if (level === "district") {
+    const d = districtGeo && districtGeo.find(x => x.p.tla === name);
+    const f = d && districtFocus(d);
+    if (f) return f;
+  }
   if (level === "council") {
     const data = regionData.find(r => r.name === name);
     if (data) return { level: "council", name, data };
@@ -5574,7 +5619,7 @@ async function resolveDotsTarget(t) {
   if (t.kind === "district") {
     const d = geo.find(x => x.p.tla === t.name);
     if (!d) return null;
-    return { name: t.name, polys: d.polys, pct: d.p.estPct, est: true, council: regionData.find(r => r.name === d.p.name) };
+    return { name: t.name, district: t.name, polys: d.polys, pct: d.p.estPct, est: true, council: regionData.find(r => r.name === d.p.name) };
   }
   const council = regionData.find(r => r.name === t.name);
   const polys = geo.filter(x => x.p.name === t.name).flatMap(x => x.polys);
@@ -5886,8 +5931,10 @@ async function dotsRegionInfo(place) {
   const stats = f.level === "national" ? metaNational : f.data;
   const label = place ? place.name : f.level === "network" ? `the ${f.name.replace(/ \(network\)$/, "")} network` : f.name;
   let dates = null, installs = null, battPct = stats && stats.battPct != null ? stats.battPct : null;
+  let ownSeries = false;
   try {
     const td = await loadTrends();
+    if (place && place.district && districtSeries(td, place.district)) { f = { level: "district", name: place.district, data: f.data }; ownSeries = true; }
     const key = f.level === "network" ? f.key : f.name;
     const s = trendSeries(td, f.level, key);
     if (s && Array.isArray(s.installs)) {
@@ -5905,7 +5952,8 @@ async function dotsRegionInfo(place) {
   const sub = place && !place.isCouncil;   // a district or town: its region's battery rate and chart
   return {
     label, pct: place ? (place.pct != null ? +place.pct : null) : stats && stats.pct ? stats.pct : null, est: !!(place && place.est),
-    battPct, battArea: sub ? place.council.name : null, chartLabel: sub ? `${place.council.name} region installs` : null,
+    battPct, battArea: sub ? place.council.name : null,
+    chartLabel: ownSeries ? `${shortPlace(place.name)} installs (est.)` : sub ? `${place.council.name} region installs` : null,
     dates, installs: values, glitch,
   };
 }
