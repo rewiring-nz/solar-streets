@@ -5735,7 +5735,10 @@ function dotsScene(ctx, snap) {
   const rnd = seededRandom(20261026), dots = snap.dots.slice();
   for (let i = dots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [dots[i], dots[j]] = [dots[j], dots[i]]; }
   const N = dots.length, T0 = 1200, POP = 320;
-  const D = Math.min(9000, Math.max(3500, 2500 + N * 1.5));
+  // At least 7 s, so a small place (a district, a town) still has a slow
+  // start, a rush and a tail, and its chart time to climb; up to 10 s for
+  // a view packed with dots.
+  const D = Math.min(10000, Math.max(7000, 4000 + N * 0.6));
   // Appearance times follow the inverse of a smoothstep, so the rate of
   // new dots eases in and out instead of starting and stopping dead.
   const inv = y => 0.5 - Math.sin(Math.asin(1 - 2 * y) / 3);
