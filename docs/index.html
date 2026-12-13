@@ -5940,7 +5940,8 @@ function dotsScene(ctx, snap) {
   const evLevel = pct => Math.sqrt(Math.min(1, Math.max(0, pct / 5)));   // 0..1
   // Layers are illustrative, not to scale: thick enough to see each one
   // arrive.
-  const LAYERS = 5, LAYER_W = 3.4 * u, SPIN = 750;
+  // Thinner for the whole country, where the districts are small.
+  const LAYERS = 5, LAYER_W = (snap.districtLabels ? 3.4 : 1.6) * u, HEAD = (snap.districtLabels ? 6 : 3) * u, SPIN = 750;
   // Border colour moves with the share too: a whitish blue at 0, a deeper
   // (still light) sky blue at 5%+.
   const borderColour = lv => {
@@ -5968,6 +5969,7 @@ function dotsScene(ctx, snap) {
     }
     ctx.restore();
     ctx.save(); ctx.lineJoin = "round";
+    const heads = [];
     for (const a of snap.areas) {
       ctx.strokeStyle = a.series && a.total ? borderColour(evLevel(seriesAt(a.series, p) / a.total * 100)) : `rgb(${EV_BLUE})`;
       ctx.save(); ctx.clip(a.path);   // layers grow inwards, so neighbours never cover each other
@@ -5983,13 +5985,15 @@ function dotsScene(ctx, snap) {
             let d = r.len * e, k = 1, pts = r.pts;
             for (; k < pts.length; k++) { const s = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (d <= s) break; d -= s; }
             const A = pts[k - 1] || pts[0], B = pts[Math.min(k, pts.length - 1)], sl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
-            ctx.save(); ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.shadowColor = "#3d9bff"; ctx.shadowBlur = 16 * u;
-            ctx.beginPath(); ctx.arc(A[0] + (B[0] - A[0]) * d / sl, A[1] + (B[1] - A[1]) * d / sl, (i + 1) * LAYER_W * 0.8 + 6 * u, 0, 6.283); ctx.fill(); ctx.restore();
+            heads.push([A[0] + (B[0] - A[0]) * d / sl, A[1] + (B[1] - A[1]) * d / sl, (i + 1) * LAYER_W * 0.8 + HEAD]);
           }
         }
       });
       ctx.restore();
     }
+    // Heads last, unclipped, so they're whole circles on top.
+    ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.shadowColor = "#3d9bff"; ctx.shadowBlur = 16 * u;
+    for (const [x, y, r] of heads) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
     ctx.restore();
   };
 
