@@ -5938,7 +5938,15 @@ function dotsScene(ctx, snap) {
   // round the boundary like a worm, a bright head leading it.
   const EV_BLUE = "34,211,238", EV_FILL = "14,165,233";
   const evLevel = pct => Math.sqrt(Math.min(1, Math.max(0, pct / 5)));   // 0..1
-  const LAYERS = 5, LAYER_W = 1.7 * u, SPIN = 750;
+  // Layers are illustrative, not to scale: thick enough to see each one
+  // arrive.
+  const LAYERS = 5, LAYER_W = 3.4 * u, SPIN = 750;
+  // Border colour moves with the share too: a whitish blue at 0, a deeper
+  // (still light) sky blue at 5%+.
+  const borderColour = lv => {
+    const a = [224, 244, 255], b = [56, 189, 248];
+    return `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * lv)).join(",")})`;
+  };
   if (snap.areas) {   // when (in ms) each district's border reaches each layer
     for (const a of snap.areas) {
       a.layerT = [];
@@ -5956,11 +5964,12 @@ function dotsScene(ctx, snap) {
     for (const a of snap.areas) {
       if (!a.series || !a.total) continue;
       const lv = evLevel(seriesAt(a.series, p) / a.total * 100);
-      ctx.fillStyle = `rgba(${EV_FILL},${(0.18 + 0.5 * lv).toFixed(3)})`; ctx.fill(a.path);
+      ctx.fillStyle = `rgba(${EV_FILL},${(0.3 + 0.55 * lv).toFixed(3)})`; ctx.fill(a.path);
     }
     ctx.restore();
-    ctx.save(); ctx.strokeStyle = `rgb(${EV_BLUE})`; ctx.lineJoin = "round";
+    ctx.save(); ctx.lineJoin = "round";
     for (const a of snap.areas) {
+      ctx.strokeStyle = a.series && a.total ? borderColour(evLevel(seriesAt(a.series, p) / a.total * 100)) : `rgb(${EV_BLUE})`;
       ctx.save(); ctx.clip(a.path);   // layers grow inwards, so neighbours never cover each other
       ctx.lineWidth = 1.4 * u; ctx.stroke(a.path);   // a fine border from the start
       a.layerT.forEach((t0, i) => {
@@ -5974,8 +5983,8 @@ function dotsScene(ctx, snap) {
             let d = r.len * e, k = 1, pts = r.pts;
             for (; k < pts.length; k++) { const s = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (d <= s) break; d -= s; }
             const A = pts[k - 1] || pts[0], B = pts[Math.min(k, pts.length - 1)], sl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
-            ctx.save(); ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.shadowColor = "#3d9bff"; ctx.shadowBlur = 10 * u;
-            ctx.beginPath(); ctx.arc(A[0] + (B[0] - A[0]) * d / sl, A[1] + (B[1] - A[1]) * d / sl, (i + 1) * LAYER_W * 0.9, 0, 6.283); ctx.fill(); ctx.restore();
+            ctx.save(); ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.shadowColor = "#3d9bff"; ctx.shadowBlur = 16 * u;
+            ctx.beginPath(); ctx.arc(A[0] + (B[0] - A[0]) * d / sl, A[1] + (B[1] - A[1]) * d / sl, (i + 1) * LAYER_W * 0.8 + 6 * u, 0, 6.283); ctx.fill(); ctx.restore();
           }
         }
       });
@@ -6045,7 +6054,7 @@ function dotsScene(ctx, snap) {
       if (snap.areas) {   // the shading's key: a short colour ramp, 0% to 5%+
         const kw = 260 * u, kh = 14 * u, kx = W / 2 - kw / 2, ky = H - 96 * u;
         const kg = ctx.createLinearGradient(kx, 0, kx + kw, 0);
-        [0, 0.05, 0.2, 0.45, 0.8, 1].forEach(f => kg.addColorStop(f, `rgba(${EV_FILL},${(0.18 + 0.5 * Math.sqrt(f)).toFixed(3)})`));
+        [0, 0.05, 0.2, 0.45, 0.8, 1].forEach(f => kg.addColorStop(f, `rgba(${EV_FILL},${(0.3 + 0.55 * Math.sqrt(f)).toFixed(3)})`));
         ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = kg; ctx.fillRect(kx, ky, kw, kh);
         ctx.strokeStyle = `rgb(${EV_BLUE})`; ctx.lineWidth = 1.5 * u; ctx.strokeRect(kx, ky, kw, kh); ctx.restore();
         shadowText("0%", kx - 12 * u, ky + kh, FONT(600, 22), "#fff", "right", a);
