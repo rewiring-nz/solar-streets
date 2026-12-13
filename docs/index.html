@@ -5908,76 +5908,19 @@ function dotsScene(ctx, snap) {
   };
   // Each district's label: as big as fits its shape at the label point
   // (85% of the width, half the height), capped small; districts too
-  // small for a readable label get none.
+  // small for a readable label get none. None at all for the whole
+  // country, where they'd be too small to read.
   if (snap.areas) {
     ctx.font = FONT(700, 10);
     const w10 = ctx.measureText("0.0%").width;   // widest label is "00.0%", but EV shares are under 10%
     for (const a of snap.areas) {
       const L = a.label;
-      if (!L || L.x < 0 || L.x > W || L.y < 0 || L.y > H) { if (L) L.px = 0; continue; }
+      if (!L || !snap.districtLabels || L.x < 0 || L.x > W || L.y < 0 || L.y > H) { if (L) L.px = 0; continue; }
       const px = Math.min(26 * u, L.w * 0.85 / w10 * 10 * u, L.h * 0.5);
       L.px = px >= 12 * u ? px : 0;
     }
   }
-  // Districts too small for a label inside (the cities, mostly) get one
-  // outside on a short leader line, pushed out from the middle of the
-  // frame towards open space. Each spot is tried at a few angles and
-  // distances; one that would overlap another label, the counters or
-  // the text blocks top and bottom is skipped, and a district with no
-  // free spot goes without rather than cluttering the map.
-  if (snap.areas) {
-    const CP = 17 * u;
-    ctx.font = `700 ${CP}px system-ui, sans-serif`;
-    const tw = ctx.measureText("0.0%").width, pad = 4 * u;
-    const boxes = [[0, 0, W, (portrait ? 290 : 200) * u], [0, pctY - (portrait ? 70 : 50) * u, W, H]];
-    if (R.cats && R.cats.length) {   // the per-type counters (see drawCats)
-      const rowH = (portrait ? 58 : 44) * u, y0 = portrait ? 400 * u : 300 * u;
-      boxes.push([0, y0 - rowH, (portrait ? 330 : 300) * u, y0 + rowH * R.cats.length]);
-    }
-    for (const a of snap.areas) {   // labels already inside their districts
-      const L = a.label;
-      if (!L || !L.px) continue;
-      ctx.font = `700 ${L.px}px system-ui, sans-serif`;
-      const w = ctx.measureText("0.0%").width;
-      boxes.push([L.x - w / 2, L.y - L.px / 2, L.x + w / 2, L.y + L.px / 2]);
-    }
-    const hits = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    const mid = [W / 2, (portrait ? 290 * u + pctY : 200 * u + pctY) / 2];
-    // Not for the whole country: dozens of leader lines turn the North
-    // Island into a cobweb, so there only the labels that fit are shown.
-    const tiny = !snap.callouts ? [] : snap.areas.filter(a => a.label && !a.label.px && a.label.x > 0 && a.label.x < W && a.label.y > 0 && a.label.y < H);
-    for (const a of tiny) { const L = a.label; boxes.push([L.x - 3 * u, L.y - 3 * u, L.x + 3 * u, L.y + 3 * u]); }
-    for (const a of tiny) {
-      const L = a.label, out = Math.atan2(L.y - mid[1], L.x - mid[0]);
-      const angles = [0, 25, -25, 50, -50, 75, -75, 105, -105, 135, -135, 180].map(d => out + d * Math.PI / 180);
-      search: for (const r of [46, 72, 104].map(v => v * u)) for (const ang of angles) {
-        const cx = L.x + r * Math.cos(ang), cy = L.y + r * Math.sin(ang);
-        const b = [cx - tw / 2 - pad, cy - CP / 2 - pad, cx + tw / 2 + pad, cy + CP / 2 + pad];
-        if (b[0] < 8 * u || b[2] > W - 8 * u || hits(b)) continue;
-        boxes.push(b);
-        L.callout = { x: cx, y: cy, px: CP, hw: tw / 2 + pad, hh: CP / 2 + pad };
-        break search;
-      }
-    }
-  }
-  const labelText = (str, x, y, px) => {
-    ctx.save(); ctx.font = `700 ${px}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = Math.max(2, px * 0.18); ctx.strokeText(str, x, y);
-    ctx.fillStyle = "#fff"; ctx.fillText(str, x, y); ctx.restore();
-  };
   const paintLabels = p => {
-    for (const a of snap.areas) {
-      const L = a.label, C = L && L.callout;
-      if (!C || !a.series || !a.total) continue;
-      const v = seriesAt(a.series, p) / a.total * 100;
-      // leader from the district to the edge of its label's box
-      const dx = C.x - L.x, dy = C.y - L.y, k = 1 - Math.min(C.hw / Math.abs(dx || 1e-9), C.hh / Math.abs(dy || 1e-9));
-      ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.6 * u; ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 3 * u;
-      ctx.beginPath(); ctx.moveTo(L.x, L.y); ctx.lineTo(L.x + dx * k, L.y + dy * k); ctx.stroke();
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(L.x, L.y, 3 * u, 0, 6.283); ctx.fill(); ctx.restore();
-      labelText(`${v.toFixed(1)}%`, C.x, C.y, C.px);
-    }
     for (const a of snap.areas) {
       const L = a.label;
       if (!L || !L.px || !a.series || !a.total) continue;
@@ -6265,7 +6208,7 @@ async function makeEvVideo(onProgress, formatKey = "portrait") {
   const focus = currentFocus || { level: "national", name: "New Zealand" };
   const snap = await evSnapshot(fmt, focus);
   Object.assign(snap, {
-    dots: [], legend: [], accent: "#22d3ee", counterLabel: "Electric vehicles: ", callouts: focus.level !== "national",
+    dots: [], legend: [], accent: "#22d3ee", counterLabel: "Electric vehicles: ", districtLabels: focus.level !== "national",
     asAt: evUpdated, region: evVideoInfo(focus),
   });
   snap.total = (evSnapshotFor(focus.level, focus.name) || evNational).ev;
