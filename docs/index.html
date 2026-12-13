@@ -5695,7 +5695,12 @@ async function videoBase(bounds, fmt, place, framed, use) {
     const image = document.createElement("canvas");
     image.width = W; image.height = H;
     const ictx = image.getContext("2d");
+    // The EV video lifts the imagery a little: at country scale it's mostly
+    // dark sea and bush, and its blue shading reads better on a lighter map.
+    // (Browsers without canvas filters just skip it.)
+    if (framed && framed.brighten) ictx.filter = `brightness(${framed.brighten})`;
     ictx.drawImage(m.getCanvas(), 0, 0, W, H);
+    ictx.filter = "none";
     // A place: shade everything outside it and draw its border.
     const outline = place ? new Path2D() : null;
     if (place) {
@@ -5893,15 +5898,9 @@ function dotsScene(ctx, snap) {
   };
 
   // EV: each district shaded by its electric share of the fleet as the
-  // years go by, on the map's own colour scale (ev-fill). Its EV count
-  // follows the yearly history; the fleet it's measured against is
-  // today's, so early years read a touch high.
-  const EV_STOPS = [[0, [13, 36, 54]], [0.5, [14, 116, 144]], [2, [34, 211, 238]], [5, [165, 243, 252]]];
-  const evColour = pct => {
-    let k = 1; while (k < EV_STOPS.length - 1 && pct > EV_STOPS[k][0]) k++;
-    const [p0, c0] = EV_STOPS[k - 1], [p1, c1] = EV_STOPS[k], f = Math.min(1, Math.max(0, (pct - p0) / (p1 - p0)));
-    return `rgb(${c0.map((c, i) => Math.round(c + (c1[i] - c) * f)).join(",")})`;
-  };
+  // years go by (see paintAreas). Its EV count follows the yearly
+  // history; the fleet it's measured against is today's, so early years
+  // read a touch high.
   const seriesAt = (sr, p) => {
     const fi = p * (sr.length - 1), i = Math.floor(fi), f = fi - i;
     return i >= sr.length - 1 ? sr[sr.length - 1] : sr[i] + (sr[i + 1] - sr[i]) * f;
@@ -5931,14 +5930,24 @@ function dotsScene(ctx, snap) {
       ctx.fillStyle = "#fff"; ctx.fillText(`${v.toFixed(1)}%`, L.x, L.y); ctx.restore();
     }
   };
+  // One blue throughout: a district's fill goes from nearly clear to
+  // fairly solid as its EV share rises to 5%, and its solid blue outline
+  // thickens with it. Outlines are drawn lowest share first, so where
+  // neighbours share a border the thicker one shows.
+  const EV_BLUE = "34,211,238";
+  // Square root, so the 0.5-2% most districts sit at still reads as blue.
+  const evLevel = pct => Math.sqrt(Math.min(1, Math.max(0, pct / 5)));
   const paintAreas = p => {
-    ctx.save(); ctx.globalAlpha = 0.72;
-    for (const a of snap.areas) {
-      if (!a.series || !a.total) continue;
-      ctx.fillStyle = evColour(seriesAt(a.series, p) / a.total * 100); ctx.fill(a.path);
-    }
-    ctx.globalAlpha = 0.5; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.2 * u;
-    for (const a of snap.areas) ctx.stroke(a.path);
+    const lv = snap.areas.map(a => a.series && a.total ? evLevel(seriesAt(a.series, p) / a.total * 100) : null);
+    ctx.save();
+    snap.areas.forEach((a, k) => {
+      if (lv[k] == null) return;
+      ctx.fillStyle = `rgba(${EV_BLUE},${(0.06 + 0.6 * lv[k]).toFixed(3)})`; ctx.fill(a.path);
+    });
+    ctx.strokeStyle = `rgb(${EV_BLUE})`; ctx.lineJoin = "round";
+    snap.areas.map((a, k) => k).filter(k => lv[k] != null).sort((i, j) => lv[i] - lv[j]).forEach(k => {
+      ctx.lineWidth = (1 + 4 * lv[k]) * u; ctx.stroke(snap.areas[k].path);
+    });
     ctx.restore();
   };
 
@@ -6003,9 +6012,9 @@ function dotsScene(ctx, snap) {
       if (snap.areas) {   // the shading's key: a short colour ramp, 0% to 5%+
         const kw = 260 * u, kh = 14 * u, kx = W / 2 - kw / 2, ky = H - 96 * u;
         const kg = ctx.createLinearGradient(kx, 0, kx + kw, 0);
-        EV_STOPS.forEach(([v, c]) => kg.addColorStop(v / 5, `rgb(${c.join(",")})`));
+        [0, 0.05, 0.2, 0.45, 0.8, 1].forEach(f => kg.addColorStop(f, `rgba(${EV_BLUE},${(0.06 + 0.6 * Math.sqrt(f)).toFixed(3)})`));
         ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = kg; ctx.fillRect(kx, ky, kw, kh);
-        ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = 1.5 * u; ctx.strokeRect(kx, ky, kw, kh); ctx.restore();
+        ctx.strokeStyle = `rgb(${EV_BLUE})`; ctx.lineWidth = 1.5 * u; ctx.strokeRect(kx, ky, kw, kh); ctx.restore();
         shadowText("0%", kx - 12 * u, ky + kh, FONT(600, 22), "#fff", "right", a);
         shadowText("5%+ of the fleet electric", kx + kw + 12 * u, ky + kh, FONT(600, 22), "#fff", "left", a);
       }
@@ -6148,7 +6157,7 @@ async function evSnapshot(fmt, focus) {
     return 0;
   };
   // Room down the left for the per-type counters (see drawCats).
-  const side = fmt.H > fmt.W ? { left: 0.3, right: 0.04 } : { left: 0.18, right: 0.05 };
+  const side = { ...(fmt.H > fmt.W ? { left: 0.3, right: 0.04 } : { left: 0.18, right: 0.05 }), brighten: 1.35 };
   return videoBase([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], fmt, place, side, m => ({
     areas: feats.map(f => {
       const t = evTlas.find(x => x.name === f.properties.name);
