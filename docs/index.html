@@ -5687,7 +5687,8 @@ async function videoBase(bounds, fmt, place, framed, use) {
     // and chart along the bottom; a plain view is filmed as it is.
     const cw = W / pr, ch = H / pr, portrait = H > W;
     m.fitBounds(bounds, { animate: false, padding: framed
-      ? { top: ch * (portrait ? 0.19 : 0.23), bottom: ch * (portrait ? 0.31 : 0.38), left: cw * 0.07, right: cw * 0.07 }
+      ? { top: ch * (portrait ? 0.19 : 0.23), bottom: ch * (portrait ? 0.31 : 0.38),
+          left: cw * (framed.left || 0.07), right: cw * (framed.right || 0.07) }
       : 0 });
     // Every tile in, or give up waiting after 45 s and use what's there.
     await new Promise(r => { const to = setTimeout(r, 45000); m.once("idle", () => { clearTimeout(to); r(); }); });
@@ -5942,7 +5943,9 @@ function dotsScene(ctx, snap) {
     }
     const hits = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
     const mid = [W / 2, (portrait ? 290 * u + pctY : 200 * u + pctY) / 2];
-    const tiny = snap.areas.filter(a => a.label && !a.label.px && a.label.x > 0 && a.label.x < W && a.label.y > 0 && a.label.y < H);
+    // Not for the whole country: dozens of leader lines turn the North
+    // Island into a cobweb, so there only the labels that fit are shown.
+    const tiny = !snap.callouts ? [] : snap.areas.filter(a => a.label && !a.label.px && a.label.x > 0 && a.label.x < W && a.label.y > 0 && a.label.y < H);
     for (const a of tiny) { const L = a.label; boxes.push([L.x - 3 * u, L.y - 3 * u, L.x + 3 * u, L.y + 3 * u]); }
     for (const a of tiny) {
       const L = a.label, out = Math.atan2(L.y - mid[1], L.x - mid[0]);
@@ -6201,7 +6204,9 @@ async function evSnapshot(fmt, focus) {
     for (let k = 0; k + 1 < xs.length; k += 2) if (xs[k] <= a && a <= xs[k + 1]) return xs[k + 1] - xs[k];
     return 0;
   };
-  return videoBase([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], fmt, place, true, m => ({
+  // Room down the left for the per-type counters (see drawCats).
+  const side = fmt.H > fmt.W ? { left: 0.3, right: 0.04 } : { left: 0.18, right: 0.05 };
+  return videoBase([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], fmt, place, side, m => ({
     areas: feats.map(f => {
       const t = evTlas.find(x => x.name === f.properties.name);
       let label = null;
@@ -6260,7 +6265,7 @@ async function makeEvVideo(onProgress, formatKey = "portrait") {
   const focus = currentFocus || { level: "national", name: "New Zealand" };
   const snap = await evSnapshot(fmt, focus);
   Object.assign(snap, {
-    dots: [], legend: [], accent: "#22d3ee", counterLabel: "Electric vehicles: ",
+    dots: [], legend: [], accent: "#22d3ee", counterLabel: "Electric vehicles: ", callouts: focus.level !== "national",
     asAt: evUpdated, region: evVideoInfo(focus),
   });
   snap.total = (evSnapshotFor(focus.level, focus.name) || evNational).ev;
