@@ -5970,11 +5970,11 @@ function dotsScene(ctx, snap) {
         for (const r of a.rings) {
           ctx.setLineDash(f >= 1 ? [] : [r.len * e, r.len]);
           ctx.stroke(r.path);
-          if (f < 1) {   // the worm's head: a bright blue dot, glowing, where the trace has got to
+          if (f < 1) {   // the worm's head: a white dot with a blue glow, where the trace has got to
             let d = r.len * e, k = 1, pts = r.pts;
             for (; k < pts.length; k++) { const s = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (d <= s) break; d -= s; }
             const A = pts[k - 1] || pts[0], B = pts[Math.min(k, pts.length - 1)], sl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
-            ctx.save(); ctx.setLineDash([]); ctx.fillStyle = "#3d9bff"; ctx.shadowColor = "#3d9bff"; ctx.shadowBlur = 8 * u;
+            ctx.save(); ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.shadowColor = "#3d9bff"; ctx.shadowBlur = 10 * u;
             ctx.beginPath(); ctx.arc(A[0] + (B[0] - A[0]) * d / sl, A[1] + (B[1] - A[1]) * d / sl, (i + 1) * LAYER_W * 0.9, 0, 6.283); ctx.fill(); ctx.restore();
           }
         }
