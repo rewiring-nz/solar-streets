@@ -3586,7 +3586,10 @@ function renderEvTopbarStats() {
     catSegs[catSegs.length - 1] = catSegs[catSegs.length - 1].replace(/<\/span>$/, `${infoBtn("ev-types")}</span>`);
     html += `<div class="stat-line stat-line-seg stat-line-cats">${catSegs.join("")}</div>`;
   }
-  html += `<div class="topbar-actions"><button type="button" id="chartToggleBtn" class="chart-toggle-btn">${chartOpen ? "Hide Chart" : "Show Chart"}</button></div>`;
+  html += `<div class="topbar-actions"><button type="button" id="chartToggleBtn" class="chart-toggle-btn">${chartOpen ? "Hide Chart" : "Show Chart"}</button>` +
+    (evTrends ? `<button type="button" id="dotsVideoBtn" class="map-mode-btn dots-video-btn"${dotsVideoBusy ? " disabled" : ""} ` +
+      `title="Download a video of EV uptake in ${esc(currentFocus.name)} (MP4, for Reels, Stories, TikTok or YouTube)">${dotsVideoLabel()}</button>` : "") +
+    `</div>`;
   topbarStatsEl.innerHTML = html;
   updateBackToNzButton();
 }
@@ -5588,6 +5591,7 @@ function setDotsVideoPlace(place) {
 }
 map.on("click", () => { if (dotsVideoPlace) setDotsVideoPlace(null); });
 function dotsVideoTarget() {
+  if (DATASET === "ev") return null;
   if (dotsVideoPlace) return dotsVideoPlace;
   if (currentFocus && currentFocus.level === "district") return { kind: "district", name: currentFocus.name };
   return null;
@@ -5657,7 +5661,12 @@ function dotColorFor(p) {
 
 // The satellite map for `bounds` in format `fmt`, plus every visible
 // dot's position and size on it.
-async function dotsSnapshot(bounds, fmt, place) {
+// The satellite base for a video: the map for `bounds` at format `fmt`,
+// framed clear of the overlays when `framed`, with everything outside
+// `place` (if any) shaded and its border drawn. `use(m)` runs against the
+// hidden map before it's thrown away (to project dots or shapes onto it)
+// and its result is merged into the snapshot.
+async function videoBase(bounds, fmt, place, framed, use) {
   const { W, H, pr } = fmt;
   const el = document.createElement("div");
   el.style.cssText = `position:fixed;left:-20000px;top:0;width:${W / pr}px;height:${H / pr}px;`;
@@ -5677,7 +5686,7 @@ async function dotsSnapshot(bounds, fmt, place) {
     // A place is framed clear of the counter at the top and the figures
     // and chart along the bottom; a plain view is filmed as it is.
     const cw = W / pr, ch = H / pr, portrait = H > W;
-    m.fitBounds(bounds, { animate: false, padding: place
+    m.fitBounds(bounds, { animate: false, padding: framed
       ? { top: ch * (portrait ? 0.19 : 0.23), bottom: ch * (portrait ? 0.31 : 0.38), left: cw * 0.07, right: cw * 0.07 }
       : 0 });
     // Every tile in, or give up waiting after 45 s and use what's there.
@@ -5698,7 +5707,16 @@ async function dotsSnapshot(bounds, fmt, place) {
       ictx.save(); ictx.strokeStyle = "rgba(255,255,255,.85)"; ictx.lineWidth = 2.5 * pr; ictx.lineJoin = "round";
       ictx.shadowColor = "rgba(0,0,0,.6)"; ictx.shadowBlur = 4 * pr; ictx.stroke(outline); ictx.restore();
     }
+    return { image, fmt, ...(use ? use(m) : {}) };
+  } finally {
+    m.remove(); el.remove();
+  }
+}
 
+// The map plus every visible solar dot's position and size on it.
+function dotsSnapshot(bounds, fmt, place) {
+  const { pr } = fmt;
+  return videoBase(bounds, fmt, place, !!place, m => {
     // Installs each dot stands for: the street's exact count, or for a
     // "3 or less" street its calibrated count ("w", see process.py) --
     // falling back to the national average implied by EMI's total.
@@ -5720,10 +5738,8 @@ async function dotsSnapshot(bounds, fmt, place) {
       present.add(c);
     }
     const opacity = Math.min(0.9, Math.max(0.7, 0.7 + (zoom - 4) / 6 * 0.2));   // the layer's circle-opacity
-    return { image, dots, opacity, legend: POINT_CATS.filter(c => present.has(c.color)), fmt };
-  } finally {
-    m.remove(); el.remove();
-  }
+    return { dots, opacity, legend: POINT_CATS.filter(c => present.has(c.color)) };
+  });
 }
 
 // draw(t) paints the clip at t ms: the map alone, then the dots popping
@@ -5735,10 +5751,13 @@ function dotsScene(ctx, snap) {
   const rnd = seededRandom(20261026), dots = snap.dots.slice();
   for (let i = dots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [dots[i], dots[j]] = [dots[j], dots[i]]; }
   const N = dots.length, T0 = 1200, POP = 320;
+  // The EV video (snap.areas) has districts shading in instead of dots,
+  // in the EV dashboard's blue.
+  const ACC = snap.accent || DOT_COLOR, ACC_RGB = [1, 3, 5].map(i => parseInt(ACC.slice(i, i + 2), 16)).join(",");
   // At least 7 s, so a small place (a district, a town) still has a slow
   // start, a rush and a tail, and its chart time to climb; up to 10 s for
   // a view packed with dots.
-  const D = Math.min(10000, Math.max(7000, 4000 + N * 0.6));
+  const D = snap.areas ? 9000 : Math.min(10000, Math.max(7000, 4000 + N * 0.6));
   // Appearance times follow the inverse of a smoothstep, so the rate of
   // new dots eases in and out instead of starting and stopping dead.
   const inv = y => 0.5 - Math.sin(Math.asin(1 - 2 * y) / 3);
@@ -5746,7 +5765,7 @@ function dotsScene(ctx, snap) {
   // Running install count: each dot adds its street's installs as it
   // appears (cum[k] = installs of dots[0..k]).
   const cum = []; dots.forEach((d, k) => { cum[k] = (k ? cum[k - 1] : 0) + d.n; });
-  const TOTAL = Math.round(cum[N - 1] || 0);
+  const TOTAL = snap.areas ? Math.round(snap.total || 0) : Math.round(cum[N - 1] || 0);
   const END = T0 + D + POP;
 
   const settled = document.createElement("canvas");
@@ -5778,13 +5797,13 @@ function dotsScene(ctx, snap) {
   // The date of the data itself: when EMI published the street file this
   // was built from (meta.updated, its Last-Modified -- see fetch_data_date
   // in process.py), never the day the video is made.
-  const d0 = metaUpdated;
+  const d0 = snap.asAt || metaUpdated;
   const asAt = d0 ? `${MONTHS_FULL[d0.getUTCMonth()]} ${d0.getUTCFullYear()}` : "";
 
   // Counter laid out once for its final value: the label stays put and
   // the number grows from a fixed point on a fixed digit grid, so nothing
   // jiggles as it counts.
-  const TOP_Y = (portrait ? 170 : 110) * u, LABEL = "Solar installs: ";
+  const TOP_Y = (portrait ? 170 : 110) * u, LABEL = snap.counterLabel || "Solar installs: ";
   ctx.font = FONT(800, 54);
   const digitW = Math.max(...[..."0123456789"].map(c => ctx.measureText(c).width)), commaW = ctx.measureText(",").width;
   const cellW = c => /\d/.test(c) ? digitW : commaW;
@@ -5796,7 +5815,7 @@ function dotsScene(ctx, snap) {
     shadowText(LABEL, counterX, TOP_Y, FONT(600, 54), "#fff", "left", alpha);
     let x = counterX + labelW;
     for (const c of fmt(value)) {
-      shadowText(c, x + cellW(c) / 2, TOP_Y, FONT(800, 54), DOT_COLOR, "center", alpha);
+      shadowText(c, x + cellW(c) / 2, TOP_Y, FONT(800, 54), ACC, "center", alpha);
       x += cellW(c);
     }
   };
@@ -5833,13 +5852,13 @@ function dotsScene(ctx, snap) {
     if (pts.length < 2) return;
     const [hx, hy] = pts[pts.length - 1];
     const g = ctx.createLinearGradient(0, cy0, 0, cy1);
-    g.addColorStop(0, "rgba(255,183,3,.35)"); g.addColorStop(1, "rgba(255,183,3,.04)");
+    g.addColorStop(0, `rgba(${ACC_RGB},.35)`); g.addColorStop(1, `rgba(${ACC_RGB},.04)`);
     ctx.save();
     ctx.beginPath(); ctx.moveTo(pts[0][0], cy1);
     for (const [x, y] of pts) ctx.lineTo(x, y);
     ctx.lineTo(hx, cy1); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
     // Solid, except dotted across months bridged over a data dip (see bridgeInstallDips).
-    ctx.globalAlpha = 0.75; ctx.strokeStyle = DOT_COLOR; ctx.lineWidth = 4 * u; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.globalAlpha = 0.75; ctx.strokeStyle = ACC; ctx.lineWidth = 4 * u; ctx.lineJoin = "round"; ctx.lineCap = "round";
     const gl = R.glitch || [];
     for (let k = 1; k < pts.length;) {   // one path per run, so the line doesn't bead where pieces overlap
       const dotted = !!(gl[k - 1] || gl[k]);
@@ -5849,7 +5868,7 @@ function dotsScene(ctx, snap) {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    ctx.globalAlpha = 0.95; ctx.fillStyle = DOT_COLOR;
+    ctx.globalAlpha = 0.95; ctx.fillStyle = ACC;
     ctx.beginPath(); ctx.arc(hx, hy, 7 * u, 0, 6.283); ctx.fill();
     ctx.restore();
     // the year at the head of the line, until the line is finished
@@ -5870,8 +5889,34 @@ function dotsScene(ctx, snap) {
     shadowText(text, x + numW, y, FONT(600, small * k), "#fff", "left", alpha);
   };
 
+  // EV: each district shaded by its electric share of the fleet as the
+  // years go by, on the map's own colour scale (ev-fill). Its EV count
+  // follows the yearly history; the fleet it's measured against is
+  // today's, so early years read a touch high.
+  const EV_STOPS = [[0, [13, 36, 54]], [0.5, [14, 116, 144]], [2, [34, 211, 238]], [5, [165, 243, 252]]];
+  const evColour = pct => {
+    let k = 1; while (k < EV_STOPS.length - 1 && pct > EV_STOPS[k][0]) k++;
+    const [p0, c0] = EV_STOPS[k - 1], [p1, c1] = EV_STOPS[k], f = Math.min(1, Math.max(0, (pct - p0) / (p1 - p0)));
+    return `rgb(${c0.map((c, i) => Math.round(c + (c1[i] - c) * f)).join(",")})`;
+  };
+  const seriesAt = (sr, p) => {
+    const fi = p * (sr.length - 1), i = Math.floor(fi), f = fi - i;
+    return i >= sr.length - 1 ? sr[sr.length - 1] : sr[i] + (sr[i + 1] - sr[i]) * f;
+  };
+  const paintAreas = p => {
+    ctx.save(); ctx.globalAlpha = 0.72;
+    for (const a of snap.areas) {
+      if (!a.series || !a.total) continue;
+      ctx.fillStyle = evColour(seriesAt(a.series, p) / a.total * 100); ctx.fill(a.path);
+    }
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.2 * u;
+    for (const a of snap.areas) ctx.stroke(a.path);
+    ctx.restore();
+  };
+
   function draw(t) {
     ctx.drawImage(snap.image, 0, 0);
+    if (snap.areas) paintAreas(climb(t));
     while (done < N && dots[done].t + POP <= t) dot(sctx, dots[done++], 1, 1);
     ctx.drawImage(settled, 0, 0);
     let shown = done;
@@ -5884,7 +5929,8 @@ function dotsScene(ctx, snap) {
 
     // Top: the counter over a soft fade, then the data date once it's done.
     fade((portrait ? 330 : 230) * u, 0, 1);
-    drawCounter(shown >= N ? TOTAL : Math.round(shown ? cum[shown - 1] : 0), 1);
+    drawCounter(snap.areas ? (hist ? Math.round(histAt(climb(t))) : Math.round(TOTAL * climb(t)))
+      : shown >= N ? TOTAL : Math.round(shown ? cum[shown - 1] : 0), 1);
     if (asAt && a > 0) shadowText(asAt, W / 2, TOP_Y + 50 * u, FONT(500, 28), "rgba(255,255,255,.9)", "center", a);
 
     // Bottom: the region's solar share and install chart throughout, then
@@ -5899,14 +5945,23 @@ function dotsScene(ctx, snap) {
     if (hist) drawChart(p);
     if (R.pct) {
       const v = hist ? R.pct * histAt(p) / hist[hist.length - 1] : R.pct * p;
-      pctLine(v, pctY, DOT_COLOR, ` of connections in ${R.label} have solar${R.est ? " (est.)" : ""}`, portrait ? 64 : 52, portrait ? 30 : 26, 1);
+      pctLine(v, pctY, ACC, R.line1 || ` of connections in ${R.label} have solar${R.est ? " (est.)" : ""}`, portrait ? 64 : 52, portrait ? 30 : 26, 1);
     }
     const ab = Math.min(1, Math.max(0, (t - END - 900) / 500));
-    if (R.battPct != null && ab > 0) pctLine(R.battPct, battY, "#38bdf8",
-      R.battArea ? ` of solar installs in ${R.battArea} also have a battery` : " of those also have a battery", portrait ? 44 : 38, portrait ? 26 : 23, ab);
+    if (R.battPct != null && ab > 0) pctLine(R.battPct, battY, R.line2Colour || "#38bdf8",
+      R.line2 ? R.line2 : R.battArea ? ` of solar installs in ${R.battArea} also have a battery` : " of those also have a battery", portrait ? 44 : 38, portrait ? 26 : 23, ab);
     if (a > 0) {
+      if (snap.areas) {   // the shading's key: a short colour ramp, 0% to 5%+
+        const kw = 260 * u, kh = 14 * u, kx = W / 2 - kw / 2, ky = H - 96 * u;
+        const kg = ctx.createLinearGradient(kx, 0, kx + kw, 0);
+        EV_STOPS.forEach(([v, c]) => kg.addColorStop(v / 5, `rgb(${c.join(",")})`));
+        ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = kg; ctx.fillRect(kx, ky, kw, kh);
+        ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = 1.5 * u; ctx.strokeRect(kx, ky, kw, kh); ctx.restore();
+        shadowText("0%", kx - 12 * u, ky + kh, FONT(600, 22), "#fff", "right", a);
+        shadowText("5%+ of the fleet electric", kx + kw + 12 * u, ky + kh, FONT(600, 22), "#fff", "left", a);
+      }
       ctx.font = FONT(600, 24);
-      const items = snap.legend.map(c => ({ c, w: 22 * u + ctx.measureText(c.label).width }));
+      const items = (snap.legend || []).map(c => ({ c, w: 22 * u + ctx.measureText(c.label).width }));
       const total = items.reduce((s, it) => s + it.w, 0) + 26 * u * Math.max(0, items.length - 1);
       let x = W / 2 - total / 2;
       const ly = H - 76 * u;
@@ -6002,6 +6057,84 @@ async function makeDotsVideo(onProgress, formatKey = "portrait", target = null) 
   return encodeVideo(canvas, frameAt, t => onProgress(Math.min(0.99, t / draw.endMs)), fmt.bitrate);
 }
 
+/* ---- EV video ----
+   The same clip for the EV dashboard: the region in view (or the
+   district picked in the chart, or all of New Zealand) framed on the
+   satellite map, its districts shading in from 2013 to now by the share
+   of their fleet that's electric, the EV count and a chart of the EV
+   fleet climbing along the bottom, then the share of the fleet that's
+   electric now and of the vehicles first registered in the last year. */
+let evGeoPromise = null;
+const NZ_VIDEO_BBOX = [166.3, -47.4, 178.7, -34.3];   // mainland and Stewart Island, not the Chathams
+async function evSnapshot(fmt, focus) {
+  if (!evGeoPromise) evGeoPromise = fetch(EV_BOUNDARIES_URL).then(r => r.json()).catch(e => { evGeoPromise = null; throw e; });
+  const geo = await evGeoPromise;
+  const feats = geo.features.filter(f => focus.level === "national" ? true
+    : focus.level === "region" ? f.properties.region === focus.name : f.properties.name === focus.name);
+  if (!feats.length) throw new Error("no districts for this view");
+  const polys = feats.flatMap(f => geomPolys(f.geometry));
+  const bbox = focus.level === "national" ? NZ_VIDEO_BBOX : polysBbox(polys);
+  const place = focus.level === "national" ? null : { polys, bbox };
+  const { pr } = fmt;
+  const pathOf = (m, ps) => {
+    const path = new Path2D();
+    for (const poly of ps) for (const ring of poly) {
+      ring.forEach(([lng, lat], k) => { const q = m.project([lng, lat]); k ? path.lineTo(q.x * pr, q.y * pr) : path.moveTo(q.x * pr, q.y * pr); });
+      path.closePath();
+    }
+    return path;
+  };
+  const all = (evTrends && evTrends.tlas && evTrends.tlas.All) || {};
+  return videoBase([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], fmt, place, true, m => ({
+    areas: feats.map(f => ({ path: pathOf(m, geomPolys(f.geometry)), series: all[f.properties.name], total: f.properties.total })),
+  }));
+}
+
+// The figures along the bottom: share of the fleet electric (counting up
+// with the EV history), then the share of last year's first
+// registrations that were electric -- the register publishes that by
+// region, so a district shows its region's.
+function evVideoInfo(focus) {
+  const stats = evSnapshotFor(focus.level, focus.name) || evNational;
+  const series = evTrendSeries(focus.level, focus.name, "All");
+  const installs = series ? series.slice() : null;
+  if (installs && stats.ev) installs[installs.length - 1] = stats.ev;   // end on the topbar's count
+  const regionName = focus.level === "region" ? focus.name : focus.level === "tla" ? stats.region : null;
+  const sum = a => (a || []).reduce((x, y) => x + (y || 0), 0);
+  let newPct = null;
+  if (evRecent) {
+    const ev = regionName ? evRecent.regions && evRecent.regions[regionName] : evRecent.national;
+    const all = regionName ? evRecent.allRegions && evRecent.allRegions[regionName] : evRecent.allNational;
+    if (sum(all)) newPct = sum(ev) / sum(all) * 100;
+  }
+  const where = focus.level === "tla" && regionName ? ` in ${regionName}` : "";
+  return {
+    label: focus.name, pct: stats.pct, installs, dates: installs ? evTrends.dates.slice() : null,
+    line1: ` of vehicles in ${focus.name} are electric`,
+    battPct: newPct, line2Colour: "#a5f3fc",
+    line2: ` of vehicles first registered${where} in the last year were electric`,
+    chartLabel: "Electric vehicles on the road",
+  };
+}
+
+async function makeEvVideo(onProgress, formatKey = "portrait") {
+  if (!evTrends) throw new Error("EV data not loaded");
+  const fmt = DOTS_FORMATS[formatKey] || DOTS_FORMATS.portrait;
+  onProgress(0, "Loading map…");
+  const focus = currentFocus || { level: "national", name: "New Zealand" };
+  const snap = await evSnapshot(fmt, focus);
+  Object.assign(snap, {
+    dots: [], legend: [], accent: "#22d3ee", counterLabel: "Electric vehicles: ",
+    asAt: evUpdated, region: evVideoInfo(focus),
+  });
+  snap.total = (evSnapshotFor(focus.level, focus.name) || evNational).ev;
+  const canvas = document.createElement("canvas");
+  canvas.width = fmt.W; canvas.height = fmt.H;
+  const draw = dotsScene(canvas.getContext("2d"), snap);
+  const frameAt = i => { const t = i * 1000 / SHARE_FPS; draw(t); return { t, last: t >= draw.endMs }; };
+  return encodeVideo(canvas, frameAt, t => onProgress(Math.min(0.99, t / draw.endMs)), fmt.bitrate);
+}
+
 // The format menu under the button. It lives on <body>, not in the
 // topbar, because the topbar re-renders whenever the map moves.
 function closeDotsMenu() { const m = document.getElementById("dotsVideoMenu"); if (m) m.remove(); }
@@ -6010,7 +6143,8 @@ function openDotsMenu(btn) {
   const menu = document.createElement("div");
   menu.id = "dotsVideoMenu"; menu.className = "dots-video-menu"; menu.setAttribute("role", "menu");
   const tgt = dotsVideoTarget();
-  menu.innerHTML = `<div class="dots-video-menu-title">Video of ${tgt ? esc(tgt.name) : "this view"}</div>` +
+  const what = DATASET === "ev" ? esc((currentFocus && currentFocus.name) || "New Zealand") : tgt ? esc(tgt.name) : "this view";
+  menu.innerHTML = `<div class="dots-video-menu-title">Video of ${what}</div>` +
     Object.entries(DOTS_FORMATS).map(([k, f]) =>
       `<button type="button" role="menuitem" data-dots-format="${k}">${f.label}<small>${f.size}</small></button>`).join("");
   document.body.appendChild(menu);
@@ -6030,13 +6164,15 @@ map.on("movestart", closeDotsMenu);
 async function runDotsVideo(formatKey) {
   if (dotsVideoBusy) return;
   dotsVideoBusy = true;
-  const target = dotsVideoTarget();
+  const ev = DATASET === "ev";
+  const target = ev ? null : dotsVideoTarget();
   const place = (target && target.name) || (currentFocus && currentFocus.name) || "new-zealand";
   try {
-    const { blob, ext } = await makeDotsVideo((p, text) => setDotsVideoText(text || `${Math.round(p * 100)}%`), formatKey, target);
+    const progress = (p, text) => setDotsVideoText(text || `${Math.round(p * 100)}%`);
+    const { blob, ext } = ev ? await makeEvVideo(progress, formatKey) : await makeDotsVideo(progress, formatKey, target);
     const slug = place.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const tag = { portrait: "portrait", hd: "hd", uhd: "4k" }[formatKey] || "portrait";
-    downloadBlob(blob, `nz-solar-dots-${slug}-${tag}.${ext}`);
+    downloadBlob(blob, `${ev ? "nz-ev-uptake" : "nz-solar-dots"}-${slug}-${tag}.${ext}`);
     setDotsVideoText("Saved ✓");
   } catch (e) {
     console.warn("Dots video failed:", e);
