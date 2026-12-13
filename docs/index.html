@@ -5914,9 +5914,30 @@ function dotsScene(ctx, snap) {
     ctx.restore();
   };
 
+  // EV: a column of per-type counters down the left, over a soft fade
+  // from that edge, between the headline counter and the bottom block.
+  // Numbers right-aligned on a fixed width so they don't shuffle.
+  const drawCats = p => {
+    const cats = R.cats, rowH = (portrait ? 58 : 44) * u, size = portrait ? 34 : 28;
+    const y0 = portrait ? 400 * u : 300 * u, x0 = (portrait ? 56 : 64) * u;
+    const fw = (portrait ? 420 : 380) * u, g = ctx.createLinearGradient(0, 0, fw, 0);
+    g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(0.6, "rgba(0,0,0,.25)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, y0 - rowH, fw, rowH * (cats.length + 0.6));
+    ctx.font = FONT(800, size);
+    const numW = Math.max(...cats.map(c => ctx.measureText(fmt(c.series[c.series.length - 1])).width));
+    cats.forEach((c, k) => {
+      const y = y0 + k * rowH, v = Math.round(seriesAt(c.series, p));
+      ctx.save(); ctx.fillStyle = c.colour; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.lineWidth = 2 * u;
+      ctx.beginPath(); ctx.arc(x0 + 9 * u, y - size * 0.34 * u, 9 * u, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.restore();
+      shadowText(fmt(v), x0 + 28 * u + numW, y, FONT(800, size), "#fff", "right", 1);
+      shadowText(catWord(c.cat, v), x0 + 40 * u + numW, y, FONT(600, size * 0.8), "rgba(255,255,255,.85)", "left", 1);
+    });
+  };
+
   function draw(t) {
     ctx.drawImage(snap.image, 0, 0);
     if (snap.areas) paintAreas(climb(t));
+    if (R.cats && R.cats.length) drawCats(climb(t));
     while (done < N && dots[done].t + POP <= t) dot(sctx, dots[done++], 1, 1);
     ctx.drawImage(settled, 0, 0);
     let shown = done;
@@ -6114,6 +6135,15 @@ function evVideoInfo(focus) {
     battPct: newPct, line2Colour: "#a5f3fc",
     line2: ` of vehicles first registered${where} in the last year were electric`,
     chartLabel: "Electric vehicles on the road",
+    // One counter per vehicle type down the left, each on its own yearly
+    // history and ending on today's count; types with none are left out.
+    cats: EV_CHART_ORDER.map(cat => {
+      const now = stats.categories && stats.categories[cat] ? stats.categories[cat].ev : 0;
+      const sr = evTrendSeries(focus.level, focus.name, cat);
+      if (!now || !sr) return null;
+      const series = sr.slice(); series[series.length - 1] = now;
+      return { cat, colour: EV_CATEGORY_COLORS[cat] || "#fff", series };
+    }).filter(Boolean),
   };
 }
 
