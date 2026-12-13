@@ -5930,24 +5930,57 @@ function dotsScene(ctx, snap) {
       ctx.fillStyle = "#fff"; ctx.fillText(`${v.toFixed(1)}%`, L.x, L.y); ctx.restore();
     }
   };
-  // One blue throughout: a district's fill goes from nearly clear to
-  // fairly solid as its EV share rises to 5%, and its solid blue outline
-  // thickens with it. Outlines are drawn lowest share first, so where
-  // neighbours share a border the thicker one shows.
-  const EV_BLUE = "34,211,238";
-  // Square root, so the 0.5-2% most districts sit at still reads as blue.
-  const evLevel = pct => Math.sqrt(Math.min(1, Math.max(0, pct / 5)));
-  const paintAreas = p => {
-    const lv = snap.areas.map(a => a.series && a.total ? evLevel(seriesAt(a.series, p) / a.total * 100) : null);
+  // A district's fill goes from a light to a fairly solid blue as its EV
+  // share rises to 5%. Its border builds up in layers on the inside edge,
+  // one more each time the share passes the next step (0.2%, 0.8%, 1.8%,
+  // 3.2%, 5% -- even steps of the square root, so the 0.5-2% most
+  // districts sit at still show a change), and each new layer is traced
+  // round the boundary like a worm, a bright head leading it.
+  const EV_BLUE = "34,211,238", EV_FILL = "14,165,233";
+  const evLevel = pct => Math.sqrt(Math.min(1, Math.max(0, pct / 5)));   // 0..1
+  const LAYERS = 5, LAYER_W = 1.7 * u, SPIN = 750;
+  if (snap.areas) {   // when (in ms) each district's border reaches each layer
+    for (const a of snap.areas) {
+      a.layerT = [];
+      if (!a.series || !a.total) continue;
+      for (let i = 1, k = 0; i <= LAYERS; i++) {
+        while (k <= 400 && evLevel(seriesAt(a.series, k / 400) / a.total * 100) < i / LAYERS - 1e-9) k++;
+        if (k > 400) break;
+        a.layerT.push(T0 + k / 400 * D);
+      }
+    }
+  }
+  const paintAreas = t => {
+    const p = climb(t);
     ctx.save();
-    snap.areas.forEach((a, k) => {
-      if (lv[k] == null) return;
-      ctx.fillStyle = `rgba(${EV_BLUE},${(0.06 + 0.6 * lv[k]).toFixed(3)})`; ctx.fill(a.path);
-    });
-    ctx.strokeStyle = `rgb(${EV_BLUE})`; ctx.lineJoin = "round";
-    snap.areas.map((a, k) => k).filter(k => lv[k] != null).sort((i, j) => lv[i] - lv[j]).forEach(k => {
-      ctx.lineWidth = (1 + 4 * lv[k]) * u; ctx.stroke(snap.areas[k].path);
-    });
+    for (const a of snap.areas) {
+      if (!a.series || !a.total) continue;
+      const lv = evLevel(seriesAt(a.series, p) / a.total * 100);
+      ctx.fillStyle = `rgba(${EV_FILL},${(0.18 + 0.5 * lv).toFixed(3)})`; ctx.fill(a.path);
+    }
+    ctx.restore();
+    ctx.save(); ctx.strokeStyle = `rgb(${EV_BLUE})`; ctx.lineJoin = "round";
+    for (const a of snap.areas) {
+      ctx.save(); ctx.clip(a.path);   // layers grow inwards, so neighbours never cover each other
+      ctx.lineWidth = 1.4 * u; ctx.stroke(a.path);   // a fine border from the start
+      a.layerT.forEach((t0, i) => {
+        if (t < t0) return;
+        const f = Math.min(1, (t - t0) / SPIN), e = 1 - Math.pow(1 - f, 2);
+        ctx.lineWidth = 2 * (i + 1) * LAYER_W;   // half of it falls outside the clip
+        for (const r of a.rings) {
+          ctx.setLineDash(f >= 1 ? [] : [r.len * e, r.len]);
+          ctx.stroke(r.path);
+          if (f < 1) {   // the worm's head: a bright blue dot, glowing, where the trace has got to
+            let d = r.len * e, k = 1, pts = r.pts;
+            for (; k < pts.length; k++) { const s = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (d <= s) break; d -= s; }
+            const A = pts[k - 1] || pts[0], B = pts[Math.min(k, pts.length - 1)], sl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+            ctx.save(); ctx.setLineDash([]); ctx.fillStyle = "#3d9bff"; ctx.shadowColor = "#3d9bff"; ctx.shadowBlur = 8 * u;
+            ctx.beginPath(); ctx.arc(A[0] + (B[0] - A[0]) * d / sl, A[1] + (B[1] - A[1]) * d / sl, (i + 1) * LAYER_W * 0.9, 0, 6.283); ctx.fill(); ctx.restore();
+          }
+        }
+      });
+      ctx.restore();
+    }
     ctx.restore();
   };
 
@@ -5973,7 +6006,7 @@ function dotsScene(ctx, snap) {
 
   function draw(t) {
     ctx.drawImage(snap.image, 0, 0);
-    if (snap.areas) { paintAreas(climb(t)); paintLabels(climb(t)); }
+    if (snap.areas) { paintAreas(t); paintLabels(climb(t)); }
     if (R.cats && R.cats.length) drawCats(climb(t));
     while (done < N && dots[done].t + POP <= t) dot(sctx, dots[done++], 1, 1);
     ctx.drawImage(settled, 0, 0);
@@ -6012,7 +6045,7 @@ function dotsScene(ctx, snap) {
       if (snap.areas) {   // the shading's key: a short colour ramp, 0% to 5%+
         const kw = 260 * u, kh = 14 * u, kx = W / 2 - kw / 2, ky = H - 96 * u;
         const kg = ctx.createLinearGradient(kx, 0, kx + kw, 0);
-        [0, 0.05, 0.2, 0.45, 0.8, 1].forEach(f => kg.addColorStop(f, `rgba(${EV_BLUE},${(0.06 + 0.6 * Math.sqrt(f)).toFixed(3)})`));
+        [0, 0.05, 0.2, 0.45, 0.8, 1].forEach(f => kg.addColorStop(f, `rgba(${EV_FILL},${(0.18 + 0.5 * Math.sqrt(f)).toFixed(3)})`));
         ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = kg; ctx.fillRect(kx, ky, kw, kh);
         ctx.strokeStyle = `rgb(${EV_BLUE})`; ctx.lineWidth = 1.5 * u; ctx.strokeRect(kx, ky, kw, kh); ctx.restore();
         shadowText("0%", kx - 12 * u, ky + kh, FONT(600, 22), "#fff", "right", a);
@@ -6161,15 +6194,23 @@ async function evSnapshot(fmt, focus) {
   return videoBase([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], fmt, place, side, m => ({
     areas: feats.map(f => {
       const t = evTlas.find(x => x.name === f.properties.name);
+      const rings = geomPolys(f.geometry).flatMap(poly => poly.map(ring => ring.map(([lng, lat]) => {
+        const r = m.project([lng, lat]); return [r.x * pr, r.y * pr];
+      })));
       let label = null;
       if (t && t.lat != null) {
         const q = m.project([t.lng, t.lat]), x = q.x * pr, y = q.y * pr;
-        const rings = geomPolys(f.geometry).flatMap(poly => poly.map(ring => ring.map(([lng, lat]) => {
-          const r = m.project([lng, lat]); return [r.x * pr, r.y * pr];
-        })));
         label = { x, y, w: spanAt(rings, x, y, 0), h: spanAt(rings, y, x, 1) };
       }
-      return { path: pathOf(m, geomPolys(f.geometry)), series: all[f.properties.name], total: f.properties.total, label };
+      // Each ring on its own, with its length on screen, so a border can
+      // be traced round progressively (see paintAreas); specks skipped.
+      const traced = rings.map(r => {
+        let len = 0; const path = new Path2D();
+        r.forEach(([x, y], k) => { if (k) len += Math.hypot(x - r[k - 1][0], y - r[k - 1][1]); k ? path.lineTo(x, y) : path.moveTo(x, y); });
+        path.closePath(); len += r.length ? Math.hypot(r[0][0] - r[r.length - 1][0], r[0][1] - r[r.length - 1][1]) : 0;
+        return { path, len, pts: r };
+      }).filter(r => r.len > 6 * pr);
+      return { path: pathOf(m, geomPolys(f.geometry)), rings: traced, series: all[f.properties.name], total: f.properties.total, label };
     }),
   }));
 }
