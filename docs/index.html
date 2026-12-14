@@ -5812,6 +5812,28 @@ function dotsScene(ctx, snap) {
   // the number grows from a fixed point on a fixed digit grid, so nothing
   // jiggles as it counts.
   const TOP_Y = (portrait ? 170 : 110) * u, LABEL = snap.counterLabel || "Solar installs: ";
+  // The place's name above the counter (EV video): small, spaced
+  // capitals between two short rules in the accent colour, like a
+  // kicker over a headline. Shrinks to fit a long district name.
+  const drawTitle = () => {
+    if (!snap.title) return;
+    const y = TOP_Y - (portrait ? 72 : 58) * u, txt = snap.title.toUpperCase();
+    let px = 28;
+    ctx.save();
+    const measure = () => { ctx.font = FONT(700, px); ctx.letterSpacing = `${(0.2 * px * u).toFixed(1)}px`; return ctx.measureText(txt).width; };
+    let w = measure();
+    while (w > W - 260 * u && px > 16) { px -= 1; w = measure(); }
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 10 * u; ctx.fillStyle = "rgba(255,255,255,.92)";
+    ctx.fillText(txt, W / 2 + 0.1 * px * u, y);   // letter-spacing trails the last letter; nudge back to centre
+    ctx.shadowBlur = 6 * u; ctx.strokeStyle = ACC; ctx.lineWidth = 2.5 * u; ctx.lineCap = "round";
+    const gap = 22 * u, len = 46 * u;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - w / 2 - gap, y); ctx.lineTo(W / 2 - w / 2 - gap - len, y);
+    ctx.moveTo(W / 2 + w / 2 + gap, y); ctx.lineTo(W / 2 + w / 2 + gap + len, y);
+    ctx.stroke();
+    ctx.restore();
+  };
   ctx.font = FONT(800, 54);
   const digitW = Math.max(...[..."0123456789"].map(c => ctx.measureText(c).width)), commaW = ctx.measureText(",").width;
   const cellW = c => /\d/.test(c) ? digitW : commaW;
@@ -6035,6 +6057,7 @@ function dotsScene(ctx, snap) {
 
     // Top: the counter over a soft fade, then the data date once it's done.
     fade((portrait ? 330 : 230) * u, 0, 1);
+    drawTitle();
     drawCounter(snap.areas ? (hist ? Math.round(histAt(climb(t))) : Math.round(TOTAL * climb(t)))
       : shown >= N ? TOTAL : Math.round(shown ? cum[shown - 1] : 0), 1);
     if (asAt && a > 0) shadowText(asAt, W / 2, TOP_Y + 50 * u, FONT(500, 28), "rgba(255,255,255,.9)", "center", a);
@@ -6273,7 +6296,7 @@ async function makeEvVideo(onProgress, formatKey = "portrait") {
   const focus = currentFocus || { level: "national", name: "New Zealand" };
   const snap = await evSnapshot(fmt, focus);
   Object.assign(snap, {
-    dots: [], legend: [], accent: "#22d3ee", counterLabel: "Electric vehicles: ", districtLabels: focus.level !== "national",
+    dots: [], legend: [], accent: "#22d3ee", counterLabel: "Electric vehicles: ", title: focus.name, districtLabels: focus.level !== "national",
     asAt: evUpdated, region: evVideoInfo(focus),
   });
   snap.total = (evSnapshotFor(focus.level, focus.name) || evNational).ev;
