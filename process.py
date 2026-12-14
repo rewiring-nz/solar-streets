@@ -2350,6 +2350,15 @@ def fetch_ev_trends(tla_names):
 
 
 EV_SHARE_START_YEAR = 2013   # matches build_ev_data's DISPLAY_START_YEAR
+# The base for "% of new vehicles electric": new light vehicles -- cars,
+# utes and light vans sold new in NZ (IMPORT_STATUS 'NEW', not used
+# imports) -- the measure the industry's own monthly figures use (e.g.
+# EVDB's "share of all new light vehicles"). Used imports are a large
+# share of each month's first registrations and almost none are
+# battery-electric, so counting them would roughly halve the share and
+# flatten its spikes.
+NEW_LIGHT_WHERE = ("IMPORT_STATUS = 'NEW' AND (VEHICLE_TYPE = 'PASSENGER CAR/VAN' "
+                   "OR BODY_TYPE IN ('UTILITY','LIGHT VAN'))")
 
 
 def fetch_ev_new_share(tla_names, tla_region, vintage):
@@ -2364,7 +2373,7 @@ def fetch_ev_new_share(tla_names, tla_region, vintage):
     EV share a little. "First registered in NZ" includes used imports,
     so this is new-to-NZ, not new-car sales.
     """
-    print("Fetching monthly first registrations (all vehicles)...")
+    print("Fetching monthly first registrations (EV share of new light vehicles)...")
     today = datetime.fromisoformat(vintage).date() if vintage else datetime.now(timezone.utc).date()
     months = [(y, m) for y in range(EV_SHARE_START_YEAR, today.year + 1) for m in range(1, 13)
               if (y, m) < (today.year, today.month)]
@@ -2382,7 +2391,18 @@ def fetch_ev_new_share(tla_names, tla_region, vintage):
                 out.setdefault(name, [0] * len(months))[i] += a["cnt"]
         return out
 
-    ev, fleet = monthly_by_tla(EV_WHERE), monthly_by_tla(FLEET_WHERE)
+    # New light vehicles if the register's import-status field answers;
+    # every first registration otherwise, with the basis recorded so the
+    # chart can say which it is.
+    try:
+        fleet = monthly_by_tla(f"{NEW_LIGHT_WHERE} AND {FLEET_WHERE}")
+        ev = monthly_by_tla(f"{NEW_LIGHT_WHERE} AND {EV_WHERE}")
+        basis = "newLight"
+        if not fleet:
+            raise RuntimeError("no rows")
+    except Exception as e:
+        print(f"  new-light-vehicle query failed ({e}); using every first registration")
+        ev, fleet, basis = monthly_by_tla(EV_WHERE), monthly_by_tla(FLEET_WHERE), "allFirst"
 
     def share(e, a):
         return [round(100 * x / n, 2) if n else None for x, n in zip(e, a)]
@@ -2398,6 +2418,7 @@ def fetch_ev_new_share(tla_names, tla_region, vintage):
             region_all[region] = add(region_all.get(region, zero), counts)
             region_ev[region] = add(region_ev.get(region, zero), e)
     return {
+        "basis": basis,
         "months": [f"{y}-{m:02d}" for y, m in months],
         "national": share(nat_ev, nat_all),
         "regions": {r: share(region_ev.get(r, zero), c) for r, c in region_all.items()},

@@ -6322,7 +6322,11 @@ function evVideoInfo(focus) {
         const x = (+ym.slice(0, 4) - y0) + (+ym.slice(5, 7) - 12) / 12;
         if (x >= 0 && src[i] != null) pts.push([x, src[i]]);
       });
-      return pts.length > 1 ? { pts, label: "% of new vehicles electric (monthly)", colour: "#a5f3fc" } : null;
+      // Says what it's a share of: new light vehicles (the industry's own
+      // measure), or every first registration if that's all the data had.
+      const label = evNewShare.basis === "newLight" ? "% of new light vehicles electric (monthly)"
+        : "% of vehicles first registered that were electric (monthly)";
+      return pts.length > 1 ? { pts, label, colour: "#a5f3fc" } : null;
     })(),
     // One counter per vehicle type down the left, each on its own yearly
     // history and ending on today's count; types with none are left out.
