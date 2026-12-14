@@ -2349,6 +2349,62 @@ def fetch_ev_trends(tla_names):
     return years, series
 
 
+EV_SHARE_START_YEAR = 2013   # matches build_ev_data's DISPLAY_START_YEAR
+
+
+def fetch_ev_new_share(tla_names, tla_region, vintage):
+    """Share of the vehicles first registered in NZ each month that were
+    battery-electric -- the "% of new vehicles" line on the EV video's
+    chart -- per TLA, region and nationally, from EV_SHARE_START_YEAR to
+    the last complete month before the register's own data month (as in
+    fetch_ev_recent, so a half-reported month never looks like a slump).
+    Same fleet definition as "% of the fleet" (FLEET_WHERE) and the same
+    still-on-the-register caveat as fetch_ev_trends: a vehicle scrapped
+    or exported since isn't counted, which flatters the oldest months'
+    EV share a little. "First registered in NZ" includes used imports,
+    so this is new-to-NZ, not new-car sales.
+    """
+    print("Fetching monthly first registrations (all vehicles)...")
+    today = datetime.fromisoformat(vintage).date() if vintage else datetime.now(timezone.utc).date()
+    months = [(y, m) for y in range(EV_SHARE_START_YEAR, today.year + 1) for m in range(1, 13)
+              if (y, m) < (today.year, today.month)]
+    index = {ym: i for i, ym in enumerate(months)}
+
+    def monthly_by_tla(where):
+        rows = _mvr_query(f"{where} AND FIRST_NZ_REGISTRATION_YEAR >= {EV_SHARE_START_YEAR}",
+                          "TLA,FIRST_NZ_REGISTRATION_YEAR,FIRST_NZ_REGISTRATION_MONTH")
+        out = {}
+        for r in rows:
+            a = r["attributes"]
+            name = tla_names.get(a["TLA"])
+            i = index.get((a["FIRST_NZ_REGISTRATION_YEAR"], a["FIRST_NZ_REGISTRATION_MONTH"]))
+            if name and i is not None:
+                out.setdefault(name, [0] * len(months))[i] += a["cnt"]
+        return out
+
+    ev, fleet = monthly_by_tla(EV_WHERE), monthly_by_tla(FLEET_WHERE)
+
+    def share(e, a):
+        return [round(100 * x / n, 2) if n else None for x, n in zip(e, a)]
+
+    zero = [0] * len(months)
+    add = lambda acc, v: [x + y for x, y in zip(acc, v)]
+    region_ev, region_all, nat_ev, nat_all = {}, {}, zero, zero
+    for name, counts in fleet.items():
+        e = ev.get(name, zero)
+        nat_all, nat_ev = add(nat_all, counts), add(nat_ev, e)
+        region = tla_region.get(name)
+        if region:
+            region_all[region] = add(region_all.get(region, zero), counts)
+            region_ev[region] = add(region_ev.get(region, zero), e)
+    return {
+        "months": [f"{y}-{m:02d}" for y, m in months],
+        "national": share(nat_ev, nat_all),
+        "regions": {r: share(region_ev.get(r, zero), c) for r, c in region_all.items()},
+        "tlas": {t: share(ev.get(t, zero), c) for t, c in fleet.items()},
+    }
+
+
 EV_RECENT_MONTHS = 12   # complete months of first registrations kept for the leaderboard
 
 
@@ -3384,6 +3440,13 @@ def main():
                 overall_ev, overall_total, ev_categories, ev_years, ev_trend_series,
             )
             ev_recent = fetch_ev_recent(tla_names, tla_region, ev_data_date)
+            # A nice-to-have for the video's chart: never worth failing the
+            # EV data over, so on any error the line is just left out.
+            try:
+                ev_new_share = fetch_ev_new_share(tla_names, tla_region, ev_data_date)
+            except Exception as e:
+                print(f"  yearly first-registration share unavailable: {e}")
+                ev_new_share = None
             vehicle_models = fetch_vehicle_models(tla_names)
             top_vehicles = build_top_vehicles(vehicle_models, tla_region, ("electric",))
             top_vehicles_fossil = build_top_vehicles(vehicle_models, tla_region, FOSSIL_FUELS)
@@ -3428,6 +3491,8 @@ def main():
                 "topVehiclesFossil": top_vehicles_fossil,
                 # Monthly first registrations, for the leaderboard.
                 "recent": ev_recent,
+                # Monthly % of first registrations that were electric (video chart).
+                "newShare": ev_new_share,
                 # The release the leaderboard's changes are measured from.
                 "changeSince": ev_snapshot.get("baselineDate") or ev_snapshot.get("baselineVintage"),
             })

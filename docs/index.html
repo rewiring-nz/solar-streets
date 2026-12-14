@@ -3346,6 +3346,7 @@ let evTopVehicles = null;
 let evTopVehiclesFossil = null;   // same shape, every combustion-engined vehicle (see FOSSIL_FUELS in process.py)
 let evCategoryNames = [];
 let evUpdated = null;
+let evNewShare = null;      // monthly % of first registrations that were electric (EV video chart)
 let evRecent = null;        // monthly first registrations per region, for the leaderboard
 let evLoadPromise = null;
 let evLayerReady = false;
@@ -3369,6 +3370,7 @@ function loadEvData() {
       evCategoryNames = ev.categories || [];
       evUpdated = ev.updated ? new Date(ev.updated + "T00:00:00Z") : null;
       evRecent = ev.recent || null;
+      evNewShare = ev.newShare || null;
       addEvLayer(boundaries);
     }).catch(err => { evLoadPromise = null; throw err; });   // let a later call retry
   }
@@ -5865,6 +5867,10 @@ function dotsScene(ctx, snap) {
     const fi = p * (hist.length - 1), i = Math.floor(fi), f = fi - i;
     return i >= hist.length - 1 ? hist[hist.length - 1] : hist[i] + (hist[i + 1] - hist[i]) * f;
   };
+  const seriesAt = (sr, p) => {
+    const fi = p * (sr.length - 1), i = Math.floor(fi), f = fi - i;
+    return i >= sr.length - 1 ? sr[sr.length - 1] : sr[i] + (sr[i + 1] - sr[i]) * f;
+  };
   const drawChart = p => {
     const n = hist.length, fi = p * (n - 1), last = Math.floor(fi);
     const X = i => cx0 + i / (n - 1) * chartW, Y = v => cy1 - v / histMax * chartH;
@@ -5877,7 +5883,7 @@ function dotsScene(ctx, snap) {
     ctx.beginPath(); ctx.moveTo(cx0, cy1); ctx.lineTo(cx1, cy1); ctx.stroke();
     ctx.restore();
     shadowText(String(yearOf(0)), cx0, cy1 + 30 * u, FONT(500, 20), "rgba(255,255,255,.6)", "left", 1);
-    if (R.chartLabel) shadowText(R.chartLabel, cx0, cy0 + 4 * u, FONT(600, 20), "rgba(255,255,255,.7)", "left", 1);
+    if (R.chartLabel) shadowText(R.chartLabel, cx0, cy0 - (R.second ? 22 : -4) * u, FONT(600, 20), "rgba(255,255,255,.7)", "left", 1);
     shadowText(String(yearOf(n - 1)), cx1, cy1 + 30 * u, FONT(500, 20), "rgba(255,255,255,.6)", "right", 1);
     if (pts.length < 2) return;
     const [hx, hy] = pts[pts.length - 1];
@@ -5901,6 +5907,31 @@ function dotsScene(ctx, snap) {
     ctx.globalAlpha = 0.95; ctx.fillStyle = ACC;
     ctx.beginPath(); ctx.arc(hx, hy, 7 * u, 0, 6.283); ctx.fill();
     ctx.restore();
+    // A second series (EV video: % of new vehicles electric) on its own
+    // scale, dashed and paler so it never reads as the count, then both
+    // ends called out once the lines are complete.
+    const S = R.second, ends = [];
+    if (S) {
+      // drawn up to where the count's head has got to
+      const max2 = Math.max(...S.pts.map(q => q[1])) * 1.15 || 1, Y2 = v => cy1 - v / max2 * chartH;
+      const pts2 = S.pts.filter(([x]) => x <= fi).map(([x, v]) => [X(x), Y2(v)]);
+      shadowText(`– – ${S.label}`, cx1, cy0 - 22 * u, FONT(600, 20), S.colour, "right", 0.9);
+      if (pts2.length > 1) {
+        ctx.save(); ctx.strokeStyle = S.colour; ctx.globalAlpha = 0.9; ctx.lineWidth = 3 * u; ctx.lineJoin = "round";
+        ctx.lineWidth = 2.2 * u; ctx.setLineDash([6 * u, 4 * u]);
+        ctx.beginPath(); pts2.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = S.colour; ctx.beginPath(); ctx.arc(...pts2[pts2.length - 1], 5.5 * u, 0, 6.283); ctx.fill();
+        ctx.restore();
+        if (p >= 1) ends.push({ y: pts2[pts2.length - 1][1], text: `${S.pts[S.pts.length - 1][1].toFixed(1)}%`, colour: S.colour });
+      }
+    }
+    if (S && p >= 1) {   // the count's own end value, then the two labels nudged apart
+      ends.push({ y: hy, text: fmt(Math.round(hist[hist.length - 1])), colour: ACC });
+      ends.sort((a, b) => a.y - b.y);
+      for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + 30 * u);
+      // just under each end point, clear of the labels above the chart
+      for (const e of ends) shadowText(e.text, cx1 - 16 * u, e.y + 30 * u, FONT(800, 24), e.colour, "right", 1);
+    }
     // the year at the head of the line, until the line is finished
     if (p < 1) shadowText(String(yearOf(Math.min(n - 1, Math.round(fi)))), Math.min(hx, cx1 - 40 * u), hy - 18 * u, FONT(700, 24), "#fff", "center", 0.9);
   };
@@ -5923,10 +5954,6 @@ function dotsScene(ctx, snap) {
   // years go by (see paintAreas). Its EV count follows the yearly
   // history; the fleet it's measured against is today's, so early years
   // read a touch high.
-  const seriesAt = (sr, p) => {
-    const fi = p * (sr.length - 1), i = Math.floor(fi), f = fi - i;
-    return i >= sr.length - 1 ? sr[sr.length - 1] : sr[i] + (sr[i + 1] - sr[i]) * f;
-  };
   // Each district's label: as big as fits its shape at the label point
   // (85% of the width, half the height), capped small; districts too
   // small for a readable label get none. None at all for the whole
@@ -6179,6 +6206,7 @@ async function makeDotsVideo(onProgress, formatKey = "portrait", target = null) 
   const [snap, region] = await Promise.all([dotsSnapshot(bounds, fmt, place), dotsRegionInfo(place)]);
   if (!snap.dots.length) throw new Error("no solar dots in this view");
   snap.region = region;
+  snap.title = place ? place.name : (currentFocus && currentFocus.name) || "New Zealand";
   const canvas = document.createElement("canvas");
   canvas.width = fmt.W; canvas.height = fmt.H;
   const draw = dotsScene(canvas.getContext("2d"), snap);
@@ -6277,6 +6305,25 @@ function evVideoInfo(focus) {
     battPct: newPct, line2Colour: "#a5f3fc",
     line2: ` of vehicles first registered${where} in the last year were electric`,
     chartLabel: "Electric vehicles on the road",
+    // The share of each month's first registrations that were electric,
+    // on its own scale. The count line has a point per year (its value at
+    // year end), so a month sits at its year's index less the months
+    // still to come that year: December of the first year is x = 0, and
+    // that year's earlier months are left off. Missing (older data files)
+    // just means no second line.
+    second: (() => {
+      if (!evNewShare || !evNewShare.months || !installs) return null;
+      const src = focus.level === "national" ? evNewShare.national
+        : focus.level === "region" ? evNewShare.regions && evNewShare.regions[focus.name]
+        : evNewShare.tlas && evNewShare.tlas[focus.name];
+      if (!src) return null;
+      const y0 = +evTrends.dates[0], pts = [];
+      evNewShare.months.forEach((ym, i) => {
+        const x = (+ym.slice(0, 4) - y0) + (+ym.slice(5, 7) - 12) / 12;
+        if (x >= 0 && src[i] != null) pts.push([x, src[i]]);
+      });
+      return pts.length > 1 ? { pts, label: "% of new vehicles electric (monthly)", colour: "#a5f3fc" } : null;
+    })(),
     // One counter per vehicle type down the left, each on its own yearly
     // history and ending on today's count; types with none are left out.
     cats: EV_CHART_ORDER.map(cat => {
