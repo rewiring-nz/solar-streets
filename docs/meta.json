@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "streets": 37695,
  "streetsTotal": 38720,
  "matchRate": 97.4,
  "national": {
-  "resIcps": 89955,
-  "resKW": 553321.2,
-  "busIcps": 8967,
-  "busKW": 806513.5,
-  "icps": 98922,
-  "kW": 1359834.8,
-  "totalIcps": 2380118,
+  "resIcps": 89957,
+  "resKW": 553338.0,
+  "busIcps": 8969,
+  "busKW": 806953.5,
+  "icps": 98926,
+  "kW": 1360291.6,
+  "totalIcps": 2380117,
   "pct": 4.16,
   "resPct": 4.42,
   "busPct": 2.59,
-  "battInstalls": 25981,
+  "battInstalls": 25983,
   "battPct": 26.3,
-  "battBase": 98922,
+  "battBase": 98926,
   "changeSince": "2026-12-13",
   "farmLow": 2043,
   "farmEst": 2258,
-  "farmHigh": 2439,
+  "farmHigh": 2441,
   "solarFarms": 16,
   "solarFarmMW": 179.0
  },
@@ -95,7 +95,7 @@
    "name": "Marlborough",
    "icps": 1899,
    "kW": 43442.9,
-   "totalIcps": 26922,
+   "totalIcps": 26923,
    "pct": 7.05,
    "pctSource": "EMI uptake rate",
    "bbox": [
@@ -128,7 +128,7 @@
    "name": "Northland",
    "icps": 6852,
    "kW": 158463.6,
-   "totalIcps": 99483,
+   "totalIcps": 99484,
    "pct": 6.89,
    "pctSource": "EMI uptake rate",
    "bbox": [
@@ -194,7 +194,7 @@
    "name": "Bay of Plenty",
    "icps": 8352,
    "kW": 116162.7,
-   "totalIcps": 156417,
+   "totalIcps": 156416,
    "pct": 5.34,
    "pctSource": "EMI uptake rate",
    "bbox": [
@@ -258,10 +258,10 @@
   },
   {
    "name": "Canterbury",
-   "icps": 17034,
-   "kW": 356047.3,
+   "icps": 17036,
+   "kW": 356064.1,
    "totalIcps": 341724,
-   "pct": 4.98,
+   "pct": 4.99,
    "pctSource": "EMI uptake rate",
    "bbox": [
     -45.080929,
@@ -271,16 +271,16 @@
    ],
    "lat": -43.3808,
    "lng": 172.2093,
-   "resIcps": 15667,
-   "resKW": 94118.1,
+   "resIcps": 15669,
+   "resKW": 94134.9,
    "busIcps": 1367,
    "busKW": 261929.2,
    "resPct": 5.45,
    "busPct": 2.52,
-   "battInstalls": 3243,
+   "battInstalls": 3245,
    "battPct": 19.0,
-   "battBase": 17034,
-   "change": 73,
+   "battBase": 17036,
+   "change": 75,
    "changePct": 0.4,
    "farmLow": 342,
    "farmEst": 373,
@@ -324,8 +324,8 @@
   },
   {
    "name": "Waikato",
-   "icps": 11078,
-   "kW": 190691.4,
+   "icps": 11080,
+   "kW": 191131.4,
    "totalIcps": 255026,
    "pct": 4.34,
    "pctSource": "EMI uptake rate",
@@ -339,18 +339,18 @@
    "lng": 175.3002,
    "resIcps": 9752,
    "resKW": 63172.2,
-   "busIcps": 1326,
-   "busKW": 127519.1,
+   "busIcps": 1328,
+   "busKW": 127959.1,
    "resPct": 4.57,
-   "busPct": 3.17,
+   "busPct": 3.18,
    "battInstalls": 4117,
    "battPct": 37.2,
-   "battBase": 11078,
-   "change": 44,
+   "battBase": 11080,
+   "change": 46,
    "changePct": 0.4,
    "farmLow": 528,
    "farmEst": 575,
-   "farmHigh": 612,
+   "farmHigh": 613,
    "ruralBus": 720,
    "solarFarms": 5,
    "solarFarmMW": 60.2
@@ -359,7 +359,7 @@
    "name": "Manawat\u016b-Whanganui",
    "icps": 4719,
    "kW": 38583.6,
-   "totalIcps": 125800,
+   "totalIcps": 125801,
    "pct": 3.75,
    "pctSource": "EMI uptake rate",
    "bbox": [
@@ -383,7 +383,7 @@
    "changePct": 0.7,
    "farmLow": 127,
    "farmEst": 137,
-   "farmHigh": 144,
+   "farmHigh": 145,
    "ruralBus": 160,
    "solarFarms": 0,
    "solarFarmMW": 0.0
@@ -392,7 +392,7 @@
    "name": "Wellington",
    "icps": 8687,
    "kW": 64344.4,
-   "totalIcps": 241482,
+   "totalIcps": 241481,
    "pct": 3.6,
    "pctSource": "EMI uptake rate",
    "bbox": [
@@ -603,10 +603,10 @@
    "ruralBus": 10,
    "ruralBusKW": 137.2,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 20.9
   },
   {
@@ -692,11 +692,11 @@
    "lng": 172.3924,
    "ruralBus": 4,
    "ruralBusKW": 37.9,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 18.2
   },
   {
@@ -782,11 +782,11 @@
    "lng": 172.9839,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 16.6
   },
   {
@@ -818,11 +818,11 @@
    "lng": 172.3589,
    "ruralBus": 4,
    "ruralBusKW": 14.7,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 16.3
   },
   {
@@ -872,11 +872,11 @@
    "lng": 172.0973,
    "ruralBus": 14,
    "ruralBusKW": 365.4,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 16.3
   },
   {
@@ -890,11 +890,11 @@
    "lng": 172.3746,
    "ruralBus": 6,
    "ruralBusKW": 37.6,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 15.9
   },
   {
@@ -926,11 +926,11 @@
    "lng": 172.6031,
    "ruralBus": 2,
    "ruralBusKW": 12.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 15.8
   },
   {
@@ -1088,11 +1088,11 @@
    "lng": 172.5677,
    "ruralBus": 12,
    "ruralBusKW": 1275.6,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 14.5
   },
   {
@@ -1250,11 +1250,11 @@
    "lng": 172.2943,
    "ruralBus": 20,
    "ruralBusKW": 400.2,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 13.2
   },
   {
@@ -1304,11 +1304,11 @@
    "lng": 172.7402,
    "ruralBus": 8,
    "ruralBusKW": 60.8,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 13.0
   },
   {
@@ -1449,10 +1449,10 @@
    "ruralBus": 8,
    "ruralBusKW": 204.8,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 12.4
   },
   {
@@ -1467,10 +1467,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 12.3
   },
   {
@@ -1503,10 +1503,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 12.2
   },
   {
@@ -1628,11 +1628,11 @@
    "lng": 172.5076,
    "ruralBus": 18,
    "ruralBusKW": 138.9,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 11.6
   },
   {
@@ -1646,11 +1646,11 @@
    "lng": 172.582,
    "ruralBus": 8,
    "ruralBusKW": 48.4,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 11.6
   },
   {
@@ -1718,11 +1718,11 @@
    "lng": 172.6724,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 11.4
   },
   {
@@ -1826,11 +1826,11 @@
    "lng": 172.6668,
    "ruralBus": 6,
    "ruralBusKW": 40.4,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 10.9
   },
   {
@@ -1952,11 +1952,11 @@
    "lng": 172.2182,
    "ruralBus": 18,
    "ruralBusKW": 402.6,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 10.3
   },
   {
@@ -1970,11 +1970,11 @@
    "lng": 172.4898,
    "ruralBus": 10,
    "ruralBusKW": 87.2,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 10.3
   },
   {
@@ -2043,10 +2043,10 @@
    "ruralBus": 2,
    "ruralBusKW": 26.1,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 10.1
   },
   {
@@ -2096,11 +2096,11 @@
    "lng": 172.6986,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 9.8
   },
   {
@@ -2186,11 +2186,11 @@
    "lng": 172.7639,
    "ruralBus": 6,
    "ruralBusKW": 30.1,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 9.7
   },
   {
@@ -2241,10 +2241,10 @@
    "ruralBus": 6,
    "ruralBusKW": 46.6,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 9.5
   },
   {
@@ -2312,11 +2312,11 @@
    "lng": 172.8985,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 9.3
   },
   {
@@ -2348,11 +2348,11 @@
    "lng": 172.0874,
    "ruralBus": 6,
    "ruralBusKW": 53.1,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 9.1
   },
   {
@@ -2367,10 +2367,10 @@
    "ruralBus": 6,
    "ruralBusKW": 43.1,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 9.0
   },
   {
@@ -2402,11 +2402,11 @@
    "lng": 170.0799,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 9.0
   },
   {
@@ -2547,10 +2547,10 @@
    "ruralBus": 16,
    "ruralBusKW": 173.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 8.8
   },
   {
@@ -2601,10 +2601,10 @@
    "ruralBus": 12,
    "ruralBusKW": 63.7,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 8.8
   },
   {
@@ -2636,11 +2636,11 @@
    "lng": 172.2458,
    "ruralBus": 12,
    "ruralBusKW": 127.3,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 8.8
   },
   {
@@ -2708,11 +2708,11 @@
    "lng": 169.929,
    "ruralBus": 6,
    "ruralBusKW": 88.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 8.8
   },
   {
@@ -2979,10 +2979,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 8.4
   },
   {
@@ -3015,10 +3015,10 @@
    "ruralBus": 36,
    "ruralBusKW": 519.4,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 8.3
   },
   {
@@ -3032,11 +3032,11 @@
    "lng": 172.7326,
    "ruralBus": 2,
    "ruralBusKW": 20.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 8.3
   },
   {
@@ -3050,11 +3050,11 @@
    "lng": 172.728,
    "ruralBus": 4,
    "ruralBusKW": 17.1,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 8.3
   },
   {
@@ -3087,10 +3087,10 @@
    "ruralBus": 16,
    "ruralBusKW": 172.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 8.3
   },
   {
@@ -3176,11 +3176,11 @@
    "lng": 172.498,
    "ruralBus": 12,
    "ruralBusKW": 159.8,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 8.1
   },
   {
@@ -3194,11 +3194,11 @@
    "lng": 172.6701,
    "ruralBus": 2,
    "ruralBusKW": 16.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 8.1
   },
   {
@@ -3284,11 +3284,11 @@
    "lng": 172.9288,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 8.0
   },
   {
@@ -3465,10 +3465,10 @@
    "ruralBus": 20,
    "ruralBusKW": 369.8,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 7.8
   },
   {
@@ -3500,11 +3500,11 @@
    "lng": 170.3896,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 7.8
   },
   {
@@ -3518,11 +3518,11 @@
    "lng": 170.0738,
    "ruralBus": 4,
    "ruralBusKW": 22.7,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 7.7
   },
   {
@@ -3590,11 +3590,11 @@
    "lng": 172.6027,
    "ruralBus": 26,
    "ruralBusKW": 264.8,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 7.6
   },
   {
@@ -3752,11 +3752,11 @@
    "lng": 172.6683,
    "ruralBus": 8,
    "ruralBusKW": 74.6,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 7.3
   },
   {
@@ -3788,11 +3788,11 @@
    "lng": 172.5015,
    "ruralBus": 8,
    "ruralBusKW": 133.6,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 7.3
   },
   {
@@ -3878,11 +3878,11 @@
    "lng": 172.7135,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 7.3
   },
   {
@@ -3897,10 +3897,10 @@
    "ruralBus": 40,
    "ruralBusKW": 374.4,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 7.2
   },
   {
@@ -3932,11 +3932,11 @@
    "lng": 172.4009,
    "ruralBus": 14,
    "ruralBusKW": 241.1,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 7.1
   },
   {
@@ -4059,10 +4059,10 @@
    "ruralBus": 12,
    "ruralBusKW": 175.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 7.0
   },
   {
@@ -4113,10 +4113,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 7.0
   },
   {
@@ -4131,10 +4131,10 @@
    "ruralBus": 12,
    "ruralBusKW": 330.4,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 7.0
   },
   {
@@ -4184,11 +4184,11 @@
    "lng": 170.9868,
    "ruralBus": 2,
    "ruralBusKW": 10.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 7.0
   },
   {
@@ -4274,11 +4274,11 @@
    "lng": 171.1426,
    "ruralBus": 4,
    "ruralBusKW": 36.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.9
   },
   {
@@ -4292,11 +4292,11 @@
    "lng": 173.0056,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.9
   },
   {
@@ -4328,11 +4328,11 @@
    "lng": 172.7045,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.9
   },
   {
@@ -4347,10 +4347,10 @@
    "ruralBus": 28,
    "ruralBusKW": 383.7,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.8
   },
   {
@@ -4382,11 +4382,11 @@
    "lng": 172.6321,
    "ruralBus": 10,
    "ruralBusKW": 246.8,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.8
   },
   {
@@ -4455,10 +4455,10 @@
    "ruralBus": 8,
    "ruralBusKW": 31.1,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.7
   },
   {
@@ -4472,11 +4472,11 @@
    "lng": 172.9872,
    "ruralBus": 2,
    "ruralBusKW": 13.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.7
   },
   {
@@ -4544,11 +4544,11 @@
    "lng": 172.3078,
    "ruralBus": 14,
    "ruralBusKW": 760.6,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.6
   },
   {
@@ -4599,10 +4599,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.6
   },
   {
@@ -4671,10 +4671,10 @@
    "ruralBus": 10,
    "ruralBusKW": 137.9,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.5
   },
   {
@@ -4689,10 +4689,10 @@
    "ruralBus": 28,
    "ruralBusKW": 493.4,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.5
   },
   {
@@ -4707,10 +4707,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.5
   },
   {
@@ -4724,11 +4724,11 @@
    "lng": 170.4719,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.5
   },
   {
@@ -4743,10 +4743,10 @@
    "ruralBus": 4,
    "ruralBusKW": 176.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.5
   },
   {
@@ -4778,11 +4778,11 @@
    "lng": 171.9802,
    "ruralBus": 2,
    "ruralBusKW": 12.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.5
   },
   {
@@ -4850,11 +4850,11 @@
    "lng": 171.2501,
    "ruralBus": 12,
    "ruralBusKW": 55.7,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.3
   },
   {
@@ -4904,11 +4904,11 @@
    "lng": 172.4017,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.3
   },
   {
@@ -4977,10 +4977,10 @@
    "ruralBus": 14,
    "ruralBusKW": 188.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.2
   },
   {
@@ -5030,11 +5030,11 @@
    "lng": 171.6186,
    "ruralBus": 10,
    "ruralBusKW": 308.2,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.1
   },
   {
@@ -5048,11 +5048,11 @@
    "lng": 172.6434,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.1
   },
   {
@@ -5085,10 +5085,10 @@
    "ruralBus": 4,
    "ruralBusKW": 49.6,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.1
   },
   {
@@ -5120,11 +5120,11 @@
    "lng": 172.6962,
    "ruralBus": 6,
    "ruralBusKW": 53.9,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.1
   },
   {
@@ -5193,10 +5193,10 @@
    "ruralBus": 18,
    "ruralBusKW": 127.3,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.0
   },
   {
@@ -5211,10 +5211,10 @@
    "ruralBus": 16,
    "ruralBusKW": 264.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.0
   },
   {
@@ -5246,11 +5246,11 @@
    "lng": 172.7989,
    "ruralBus": 4,
    "ruralBusKW": 41.1,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 6.0
   },
   {
@@ -5265,10 +5265,10 @@
    "ruralBus": 4,
    "ruralBusKW": 101.4,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 6.0
   },
   {
@@ -5372,11 +5372,11 @@
    "lng": 171.3917,
    "ruralBus": 20,
    "ruralBusKW": 308.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 5.9
   },
   {
@@ -5499,10 +5499,10 @@
    "ruralBus": 6,
    "ruralBusKW": 339.3,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.8
   },
   {
@@ -5588,11 +5588,11 @@
    "lng": 172.0006,
    "ruralBus": 6,
    "ruralBusKW": 49.9,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 5.8
   },
   {
@@ -5624,11 +5624,11 @@
    "lng": 173.0015,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 5.8
   },
   {
@@ -5643,10 +5643,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.8
   },
   {
@@ -5678,11 +5678,11 @@
    "lng": 171.7507,
    "ruralBus": 111,
    "ruralBusKW": 4927.2,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 5.7
   },
   {
@@ -5751,10 +5751,10 @@
    "ruralBus": 43,
    "ruralBusKW": 970.3,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.6
   },
   {
@@ -5787,10 +5787,10 @@
    "ruralBus": 2,
    "ruralBusKW": 8.7,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.6
   },
   {
@@ -5841,10 +5841,10 @@
    "ruralBus": 46,
    "ruralBusKW": 789.4,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.5
   },
   {
@@ -5859,10 +5859,10 @@
    "ruralBus": 2,
    "ruralBusKW": 33.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.5
   },
   {
@@ -5913,10 +5913,10 @@
    "ruralBus": 4,
    "ruralBusKW": 33.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.5
   },
   {
@@ -5930,11 +5930,11 @@
    "lng": 172.7379,
    "ruralBus": 2,
    "ruralBusKW": 110.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 5.5
   },
   {
@@ -6039,10 +6039,10 @@
    "ruralBus": 4,
    "ruralBusKW": 53.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.4
   },
   {
@@ -6057,10 +6057,10 @@
    "ruralBus": 10,
    "ruralBusKW": 121.6,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.3
   },
   {
@@ -6075,10 +6075,10 @@
    "ruralBus": 8,
    "ruralBusKW": 50.1,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.3
   },
   {
@@ -6092,11 +6092,11 @@
    "lng": 172.0172,
    "ruralBus": 6,
    "ruralBusKW": 64.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 5.3
   },
   {
@@ -6128,11 +6128,11 @@
    "lng": 172.7249,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 5.2
   },
   {
@@ -6164,11 +6164,11 @@
    "lng": 170.6767,
    "ruralBus": 6,
    "ruralBusKW": 23.2,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 5.2
   },
   {
@@ -6291,10 +6291,10 @@
    "ruralBus": 10,
    "ruralBusKW": 209.8,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.1
   },
   {
@@ -6345,10 +6345,10 @@
    "ruralBus": 34,
    "ruralBusKW": 420.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.0
   },
   {
@@ -6363,10 +6363,10 @@
    "ruralBus": 49,
    "ruralBusKW": 964.2,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 5.0
   },
   {
@@ -6434,11 +6434,11 @@
    "lng": 173.236,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 5.0
   },
   {
@@ -6506,11 +6506,11 @@
    "lng": 170.9367,
    "ruralBus": 8,
    "ruralBusKW": 104.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.9
   },
   {
@@ -6560,11 +6560,11 @@
    "lng": 172.9919,
    "ruralBus": 2,
    "ruralBusKW": 100.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.9
   },
   {
@@ -6579,10 +6579,10 @@
    "ruralBus": 2,
    "ruralBusKW": 59.8,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 4.9
   },
   {
@@ -6650,11 +6650,11 @@
    "lng": 170.9632,
    "ruralBus": 2,
    "ruralBusKW": 14.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.8
   },
   {
@@ -6848,11 +6848,11 @@
    "lng": 172.8022,
    "ruralBus": 8,
    "ruralBusKW": 30.5,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.6
   },
   {
@@ -6884,11 +6884,11 @@
    "lng": 171.9126,
    "ruralBus": 10,
    "ruralBusKW": 189.6,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.6
   },
   {
@@ -6902,11 +6902,11 @@
    "lng": 170.8857,
    "ruralBus": 4,
    "ruralBusKW": 31.9,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.6
   },
   {
@@ -6993,10 +6993,10 @@
    "ruralBus": 10,
    "ruralBusKW": 146.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 4.5
   },
   {
@@ -7010,11 +7010,11 @@
    "lng": 173.6747,
    "ruralBus": 6,
    "ruralBusKW": 40.8,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.5
   },
   {
@@ -7065,10 +7065,10 @@
    "ruralBus": 20,
    "ruralBusKW": 419.6,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 4.4
   },
   {
@@ -7136,11 +7136,11 @@
    "lng": 172.2849,
    "ruralBus": 8,
    "ruralBusKW": 243.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.4
   },
   {
@@ -7154,11 +7154,11 @@
    "lng": 173.0959,
    "ruralBus": 8,
    "ruralBusKW": 174.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.4
   },
   {
@@ -7208,11 +7208,11 @@
    "lng": 171.2493,
    "ruralBus": 10,
    "ruralBusKW": 309.5,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.3
   },
   {
@@ -7280,11 +7280,11 @@
    "lng": 171.1343,
    "ruralBus": 8,
    "ruralBusKW": 410.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.3
   },
   {
@@ -7298,11 +7298,11 @@
    "lng": 173.2791,
    "ruralBus": 6,
    "ruralBusKW": 44.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.3
   },
   {
@@ -7334,11 +7334,11 @@
    "lng": 171.2249,
    "ruralBus": 24,
    "ruralBusKW": 226.4,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.2
   },
   {
@@ -7353,10 +7353,10 @@
    "ruralBus": 56,
    "ruralBusKW": 1238.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 4.2
   },
   {
@@ -7370,11 +7370,11 @@
    "lng": 171.0499,
    "ruralBus": 26,
    "ruralBusKW": 457.5,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.2
   },
   {
@@ -7389,10 +7389,10 @@
    "ruralBus": 44,
    "ruralBusKW": 903.6,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 4.2
   },
   {
@@ -7461,10 +7461,10 @@
    "ruralBus": 6,
    "ruralBusKW": 104.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 4.1
   },
   {
@@ -7515,10 +7515,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 4.1
   },
   {
@@ -7568,11 +7568,11 @@
    "lng": 172.1865,
    "ruralBus": 4,
    "ruralBusKW": 16.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.0
   },
   {
@@ -7622,11 +7622,11 @@
    "lng": 172.1408,
    "ruralBus": 4,
    "ruralBusKW": 13.9,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 4.0
   },
   {
@@ -7641,10 +7641,10 @@
    "ruralBus": 10,
    "ruralBusKW": 242.9,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 4.0
   },
   {
@@ -7676,11 +7676,11 @@
    "lng": 172.5547,
    "ruralBus": 6,
    "ruralBusKW": 74.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 3.9
   },
   {
@@ -7820,11 +7820,11 @@
    "lng": 171.3094,
    "ruralBus": 4,
    "ruralBusKW": 13.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 3.9
   },
   {
@@ -7929,10 +7929,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.8
   },
   {
@@ -7964,29 +7964,29 @@
    "lng": 170.6663,
    "ruralBus": 4,
    "ruralBusKW": 64.5,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 3.8
   },
   {
    "name": "Hamilton",
    "council": "Waikato",
-   "icps": 3232,
-   "kW": 33623.0,
+   "icps": 3234,
+   "kW": 33967.1,
    "res": 2986,
-   "bus": 355,
+   "bus": 357,
    "lat": -37.7921,
    "lng": 175.2998,
    "ruralBus": 129,
    "ruralBusKW": 2323.6,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.7
   },
   {
@@ -8001,10 +8001,10 @@
    "ruralBus": 12,
    "ruralBusKW": 246.3,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.7
   },
   {
@@ -8072,11 +8072,11 @@
    "lng": 171.8598,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 3.7
   },
   {
@@ -8163,10 +8163,10 @@
    "ruralBus": 18,
    "ruralBusKW": 451.1,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.6
   },
   {
@@ -8180,11 +8180,11 @@
    "lng": 172.8317,
    "ruralBus": 4,
    "ruralBusKW": 165.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 3.6
   },
   {
@@ -8199,10 +8199,10 @@
    "ruralBus": 10,
    "ruralBusKW": 180.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.6
   },
   {
@@ -8253,28 +8253,10 @@
    "ruralBus": 33,
    "ruralBusKW": 1476.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
-   "estPct": 3.5
-  },
-  {
-   "name": "Ruawai",
-   "council": "Northland",
-   "icps": 22,
-   "kW": 125.4,
-   "res": 19,
-   "bus": 5,
-   "lat": -36.0777,
-   "lng": 174.0532,
-   "ruralBus": 6,
-   "ruralBusKW": 37.7,
-   "councilPct": 6.89,
-   "councilIcps": 6852,
-   "councilBattInstalls": 1341,
-   "councilBattPct": 19.6,
-   "councilBattBase": 6852,
+   "councilBattBase": 11080,
    "estPct": 3.5
   },
   {
@@ -8325,10 +8307,28 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
+   "estPct": 3.4
+  },
+  {
+   "name": "Ruawai",
+   "council": "Northland",
+   "icps": 21,
+   "kW": 117.3,
+   "res": 18,
+   "bus": 5,
+   "lat": -36.0777,
+   "lng": 174.0532,
+   "ruralBus": 6,
+   "ruralBusKW": 37.7,
+   "councilPct": 6.89,
+   "councilIcps": 6852,
+   "councilBattInstalls": 1341,
+   "councilBattPct": 19.6,
+   "councilBattBase": 6852,
    "estPct": 3.4
   },
   {
@@ -8343,10 +8343,10 @@
    "ruralBus": 6,
    "ruralBusKW": 90.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.4
   },
   {
@@ -8361,10 +8361,10 @@
    "ruralBus": 20,
    "ruralBusKW": 570.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.3
   },
   {
@@ -8469,10 +8469,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.3
   },
   {
@@ -8486,11 +8486,11 @@
    "lng": 171.1975,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 3.3
   },
   {
@@ -8515,7 +8515,7 @@
    "name": "Levin",
    "council": "Manawat\u016b-Whanganui",
    "icps": 371,
-   "kW": 2373.9,
+   "kW": 2374.1,
    "res": 348,
    "bus": 34,
    "lat": -40.6286,
@@ -8559,10 +8559,10 @@
    "ruralBus": 6,
    "ruralBusKW": 203.2,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.2
   },
   {
@@ -8577,10 +8577,10 @@
    "ruralBus": 8,
    "ruralBusKW": 280.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.2
   },
   {
@@ -8630,11 +8630,11 @@
    "lng": 172.9102,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 3.2
   },
   {
@@ -8649,10 +8649,10 @@
    "ruralBus": 2,
    "ruralBusKW": 9.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.2
   },
   {
@@ -8775,10 +8775,10 @@
    "ruralBus": 14,
    "ruralBusKW": 233.2,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 3.0
   },
   {
@@ -8865,10 +8865,10 @@
    "ruralBus": 18,
    "ruralBusKW": 389.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 2.9
   },
   {
@@ -9081,10 +9081,10 @@
    "ruralBus": 4,
    "ruralBusKW": 90.5,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 2.8
   },
   {
@@ -9098,11 +9098,11 @@
    "lng": 171.8536,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 2.8
   },
   {
@@ -9405,10 +9405,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 2.3
   },
   {
@@ -9423,10 +9423,10 @@
    "ruralBus": 4,
    "ruralBusKW": 260.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 2.3
   },
   {
@@ -9440,11 +9440,11 @@
    "lng": 172.5932,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 2.3
   },
   {
@@ -9477,10 +9477,10 @@
    "ruralBus": 2,
    "ruralBusKW": 20.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 2.2
   },
   {
@@ -9531,10 +9531,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 2.2
   },
   {
@@ -9783,10 +9783,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 1.9
   },
   {
@@ -9890,11 +9890,11 @@
    "lng": 171.2929,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 1.8
   },
   {
@@ -9981,10 +9981,10 @@
    "ruralBus": 2,
    "ruralBusKW": 10.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 1.6
   },
   {
@@ -10034,11 +10034,11 @@
    "lng": 171.7245,
    "ruralBus": 2,
    "ruralBusKW": 10.8,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 1.6
   },
   {
@@ -10125,10 +10125,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 1.4
   },
   {
@@ -10142,11 +10142,11 @@
    "lng": 170.2848,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 1.4
   },
   {
@@ -10178,11 +10178,11 @@
    "lng": 170.7962,
    "ruralBus": 2,
    "ruralBusKW": 7.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 1.3
   },
   {
@@ -10340,11 +10340,11 @@
    "lng": 171.9828,
    "ruralBus": 2,
    "ruralBusKW": 246.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034,
+   "councilBattBase": 17036,
    "estPct": 1.0
   },
   {
@@ -10413,10 +10413,10 @@
    "ruralBus": 0,
    "ruralBusKW": 0.0,
    "councilPct": 4.34,
-   "councilIcps": 11078,
+   "councilIcps": 11080,
    "councilBattInstalls": 4117,
    "councilBattPct": 37.2,
-   "councilBattBase": 11078,
+   "councilBattBase": 11080,
    "estPct": 0.8
   },
   {
@@ -10574,11 +10574,11 @@
    "lng": 171.7427,
    "ruralBus": 2,
    "ruralBusKW": 14.5,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034
+   "councilBattBase": 17036
   },
   {
    "name": "Karetu",
@@ -10608,11 +10608,11 @@
    "lng": 172.7066,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034
+   "councilBattBase": 17036
   },
   {
    "name": "Egmont National Park",
@@ -10659,11 +10659,11 @@
    "lng": 172.9852,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034
+   "councilBattBase": 17036
   },
   {
    "name": "Donnellys Crossing",
@@ -10710,11 +10710,11 @@
    "lng": 173.072,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034
+   "councilBattBase": 17036
   },
   {
    "name": "Pukaki",
@@ -10727,11 +10727,11 @@
    "lng": 170.2205,
    "ruralBus": 4,
    "ruralBusKW": 14.3,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034
+   "councilBattBase": 17036
   },
   {
    "name": "Okains Bay",
@@ -10744,11 +10744,11 @@
    "lng": 173.0291,
    "ruralBus": 2,
    "ruralBusKW": 20.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034
+   "councilBattBase": 17036
   },
   {
    "name": "Matiere",
@@ -10863,11 +10863,11 @@
    "lng": 171.9839,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034
+   "councilBattBase": 17036
   },
   {
    "name": "Waddington",
@@ -10880,11 +10880,11 @@
    "lng": 172.0338,
    "ruralBus": 0,
    "ruralBusKW": 0.0,
-   "councilPct": 4.98,
-   "councilIcps": 17034,
-   "councilBattInstalls": 3243,
+   "councilPct": 4.99,
+   "councilIcps": 17036,
+   "councilBattInstalls": 3245,
    "councilBattPct": 19.0,
-   "councilBattBase": 17034
+   "councilBattBase": 17036
   }
  ]
 }
