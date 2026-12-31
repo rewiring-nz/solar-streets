@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "streets": 37696,
  "streetsTotal": 38722,
  "matchRate": 97.4,
@@ -260,7 +260,7 @@
    "name": "Canterbury",
    "icps": 17036,
    "kW": 356064.1,
-   "totalIcps": 341724,
+   "totalIcps": 341725,
    "pct": 4.99,
    "pctSource": "EMI uptake rate",
    "bbox": [
@@ -326,7 +326,7 @@
    "name": "Waikato",
    "icps": 11080,
    "kW": 191131.4,
-   "totalIcps": 255026,
+   "totalIcps": 255027,
    "pct": 4.34,
    "pctSource": "EMI uptake rate",
    "bbox": [
@@ -359,7 +359,7 @@
    "name": "Manawat\u016b-Whanganui",
    "icps": 4719,
    "kW": 38583.6,
-   "totalIcps": 125801,
+   "totalIcps": 125802,
    "pct": 3.75,
    "pctSource": "EMI uptake rate",
    "bbox": [
@@ -458,7 +458,7 @@
    "name": "Auckland",
    "icps": 18557,
    "kW": 164493.4,
-   "totalIcps": 702185,
+   "totalIcps": 702183,
    "pct": 2.64,
    "pctSource": "EMI uptake rate",
    "bbox": [
@@ -1154,12 +1154,12 @@
    "council": "Marlborough",
    "icps": 44,
    "kW": 255.3,
-   "res": 40,
+   "res": 41,
    "bus": 8,
    "lat": -41.2618,
    "lng": 173.9058,
    "ruralBus": 6,
-   "ruralBusKW": 33.1,
+   "ruralBusKW": 32.2,
    "councilPct": 7.05,
    "councilIcps": 1899,
    "councilBattInstalls": 481,
